@@ -23,23 +23,7 @@ const projectsCollection = defineCollection({
   })
 });
 
-// 3. Define a schema for creative content
-const creativesCollection = defineCollection({
-  type: 'content',
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    pubDate: z.string().transform((str) => new Date(str)),
-    updatedDate: z.string().transform((str) => new Date(str)).optional(),
-    category: z.enum(['poem', 'story', 'quote', 'thought']),
-    tags: z.array(z.string()).default([]),
-    draft: z.boolean().default(false),
-    featured: z.boolean().default(false),
-  }),
-});
-
-// 4. Export collections
+// 3. Export collections
 export const collections = {
   'projects': projectsCollection,
-  'creatives': creativesCollection,
 };

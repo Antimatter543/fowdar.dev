@@ -9,6 +9,7 @@
  * Stars close to the lens get pushed out toward the Einstein radius and
  * stretched tangentially, which is what produces the ring.
  *
+ * The lens is OFF by default and toggled by double-clicking the sky.
  * The lens drifts on a slow Lissajous path and eases toward the pointer while
  * it is over the hero. Three star layers give parallax. Colors are read from
  * the CSS custom properties so the light theme renders a parchment star chart.
@@ -23,6 +24,9 @@ export class ObservatorySky {
     this.pointer = { x: 0.5, y: 0.5, active: false };
     this.parallax = { x: 0, y: 0 };
     this.lens = { x: 0.7, y: 0.22, tx: 0.7, ty: 0.22 };
+    // The black hole is off by default; double-clicking the sky toggles it (fades in/out).
+    this.lensOn = false;
+    this.lensAmt = 0;
     this.t = 0;
     this.visible = true;
     this.meteors = [];
@@ -93,6 +97,19 @@ export class ObservatorySky {
     });
     this.host.addEventListener('pointerleave', () => { this.pointer.active = false; });
 
+    // Double-click the empty sky (not the headline text or links) to summon / dismiss the lens.
+    this.host.addEventListener('dblclick', (e) => {
+      if (e.target.closest('a, button, h1, p')) return;
+      this.lensOn = !this.lensOn;
+      if (this.lensOn) {
+        const r = this.host.getBoundingClientRect();
+        this.lens.x = this.lens.tx = (e.clientX - r.left) / r.width;
+        this.lens.y = this.lens.ty = (e.clientY - r.top) / r.height;
+      }
+      window.getSelection?.()?.removeAllRanges();
+      if (this.reduced) { this.lensAmt = this.lensOn ? 1 : 0; this.draw(0); }
+    });
+
     if ('IntersectionObserver' in window) {
       new IntersectionObserver((entries) => {
         this.visible = entries[0].isIntersecting;
@@ -134,6 +151,7 @@ export class ObservatorySky {
     const k = this.pointer.active ? 0.9 : 0.35;
     this.lens.x += (this.lens.tx - this.lens.x) * Math.min(1, dt * k);
     this.lens.y += (this.lens.ty - this.lens.y) * Math.min(1, dt * k);
+    this.lensAmt += ((this.lensOn ? 1 : 0) - this.lensAmt) * Math.min(1, dt * 3);
 
     // Slow drift of the whole sky, per layer.
     for (const s of this.stars) {
@@ -162,17 +180,18 @@ export class ObservatorySky {
     const lx = this.lens.x * this.w, ly = this.lens.y * this.h;
     const dx = sx - lx, dy = sy - ly;
     const beta = Math.hypot(dx, dy);
-    if (beta > this.thetaE * 6 || beta < 0.001) return [{ x: sx, y: sy, mag: 1, stretch: 1, ang: 0 }];
-    const root = Math.sqrt(beta * beta + 4 * this.thetaE * this.thetaE);
+    const tE = this.thetaE * this.lensAmt;
+    if (tE < 0.5 || beta > tE * 6 || beta < 0.001) return [{ x: sx, y: sy, mag: 1, stretch: 1, ang: 0 }];
+    const root = Math.sqrt(beta * beta + 4 * tE * tE);
     const tp = (beta + root) / 2;
     const tm = (beta - root) / 2;
     const ux = dx / beta, uy = dy / beta;
     const ang = Math.atan2(uy, ux);
     // Tangential stretch grows as the image approaches the ring.
-    const stretch = 1 + Math.min(5, (this.thetaE / Math.max(1, Math.abs(tp - this.thetaE))) * 0.35);
+    const stretch = 1 + Math.min(5, (tE / Math.max(1, Math.abs(tp - tE))) * 0.35);
     const magP = Math.min(2.2, tp / beta * 0.8 + 0.2);
     const out = [{ x: lx + ux * tp, y: ly + uy * tp, mag: magP, stretch, ang }];
-    if (beta < this.thetaE * 2.2) {
+    if (beta < tE * 2.2) {
       const magM = Math.min(1, Math.abs(tm) / beta) * 0.6;
       out.push({ x: lx + ux * tm, y: ly + uy * tm, mag: magM, stretch: 1 + stretch * 0.6, ang });
     }
@@ -217,7 +236,8 @@ export class ObservatorySky {
     }
 
     // The lens itself: a dark disc, a photon-ring glow at the Einstein radius.
-    const lx = this.lens.x * this.w, ly = this.lens.y * this.h, tE = this.thetaE;
+    const lx = this.lens.x * this.w, ly = this.lens.y * this.h, tE = this.thetaE * this.lensAmt;
+    if (tE >= 0.5) {
     g = ctx.createRadialGradient(lx, ly, tE * 0.75, lx, ly, tE * 1.6);
     g.addColorStop(0, `rgba(${accentRgb}, 0)`);
     g.addColorStop(0.35, `rgba(${accentRgb}, ${light ? 0.18 : 0.22})`);
@@ -230,6 +250,7 @@ export class ObservatorySky {
     ctx.fill();
     ctx.beginPath(); ctx.arc(lx, ly, tE * 0.42, 0, Math.PI * 2);
     ctx.strokeStyle = `rgba(${accentRgb}, ${light ? 0.5 : 0.35})`; ctx.lineWidth = 1; ctx.stroke();
+    }
 
     // Meteors.
     for (const m of this.meteors) {
