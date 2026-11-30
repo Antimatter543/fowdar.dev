@@ -7,8 +7,8 @@ technologies: ["Node.js", "HTML", "GitHub Pages"]
 hasWriteup: false
 externalUrl: "https://antimatter543.github.io/Dataplanet/"
 liveUrl: "https://antimatter543.github.io/Dataplanet/"
-tier: "other"
-order: 3
+tier: "main"
+order: 7
 status: "completed"
 startDate: "2022-08-26"
 category: "Data Visualization"

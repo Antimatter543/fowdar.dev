@@ -7,7 +7,7 @@ technologies: ["Python", "GenAI", "Gemini API", "PDF Processing", "Data Analysis
 hasWriteup: true
 githubUrl: "https://github.com/Antimatter543/Financial_Extractor"
 tier: "main"
-order: 6
+order: 5
 status: "completed"
 startDate: "2025-02-07"
 endDate: "2025-04-01"

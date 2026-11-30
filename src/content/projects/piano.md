@@ -8,8 +8,8 @@ hasWriteup: false
 externalUrl: "https://music.raeduslabs.com"
 liveUrl: "https://music.raeduslabs.com"
 githubUrl: "https://github.com/astraedus/piano"
-tier: "main"
-order: 4
+tier: "other"
+order: 1
 status: "in-progress"
 startDate: "2026-07-13"
 category: "Web App"
