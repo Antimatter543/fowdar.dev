@@ -1,0 +1,147 @@
+---
+// The blog lives on its own site now; this section is a single quiet pointer to it.
+const BLOG_URL = 'https://antimatter543.github.io/';
+---
+
+<section id="writing" class="writing-section">
+  <div class="container">
+    <header class="sec-head">
+      <span class="sec-index">03</span>
+      <h2 class="sec-title">Writing</h2>
+      <p class="sec-lede">
+        Essays, project write-ups and the odd reflection live on my blog.
+      </p>
+    </header>
+
+    <a class="row" href={BLOG_URL} target="_blank" rel="noopener">
+      <span class="row-meta">Blog</span>
+      <span class="row-title">antimatter543.github.io</span>
+      <span class="row-arrow" aria-hidden="true">&#8599;</span>
+    </a>
+  </div>
+</section>
+
+<style>
+  .writing-section {
+    padding: clamp(5rem, 10vw, 8rem) 0;
+    background-color: var(--color-bg);
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .container {
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .sec-head {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr;
+    gap: 0 1rem;
+    align-items: baseline;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .sec-index {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--color-text-dim);
+    letter-spacing: 0.08em;
+  }
+
+  .sec-title {
+    grid-column: 2;
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.2rem, 4vw, 3.4rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--color-heading);
+  }
+
+  .sec-lede {
+    grid-column: 2;
+    margin: 0.75rem 0 0;
+    max-width: 60ch;
+    color: var(--color-text-alt);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 5rem 1fr auto;
+    gap: 1rem;
+    align-items: baseline;
+    padding: 1.4rem 0;
+    border-top: 1px solid var(--color-rule);
+    border-bottom: 1px solid var(--color-rule);
+    text-decoration: none;
+    color: inherit;
+    transition: background-color 0.3s ease;
+  }
+
+  .row-meta {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-dim);
+  }
+
+  .row-title {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1.2;
+    color: var(--color-heading);
+    transition: color 0.3s ease;
+    overflow-wrap: anywhere;
+  }
+
+  .row-arrow {
+    color: var(--accent);
+    font-size: 1.2rem;
+    transition: transform 0.3s ease;
+  }
+
+  .row:hover {
+    background-color: color-mix(in srgb, var(--accent-soft) 40%, transparent);
+  }
+
+  .row:hover .row-title {
+    color: var(--accent);
+  }
+
+  .row:hover .row-arrow {
+    transform: translateX(6px);
+  }
+
+  @media (max-width: 600px) {
+    .container {
+      padding: 0 1.25rem;
+    }
+
+    .sec-head {
+      grid-template-columns: 2.75rem 1fr;
+    }
+
+    .row {
+      grid-template-columns: 1fr auto;
+    }
+
+    .row-meta {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .row,
+    .row-title,
+    .row-arrow {
+      transition: none;
+    }
+
+    .row:hover .row-arrow {
+      transform: none;
+    }
+  }
+</style>

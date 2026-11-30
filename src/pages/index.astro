@@ -1,0 +1,38 @@
+---
+import Layout from '../layouts/Layout.astro';
+import HeroSection from '../components/HeroSection.astro';
+import AboutSection from '../components/AboutSection.astro';
+import ProjectsSection from '../components/ProjectsSection.astro';
+import WritingLink from '../components/WritingLink.astro';
+import ContactSection from '../components/ContactSection.astro';
+import StructuredData from '../components/StructuredData.astro';
+
+const siteUrl = Astro.site?.toString() ?? 'https://fowdar.dev/';
+const profileImage = new URL('/profile-top.jpg', siteUrl).toString();
+
+const structuredData = {
+	'@context': 'https://schema.org',
+	'@graph': [
+		{
+			'@type': 'Person',
+			name: 'Antiraedus',
+			url: siteUrl,
+			image: profileImage,
+		},
+		{
+			'@type': 'WebSite',
+			name: 'Antiraedus',
+			url: siteUrl,
+		},
+	],
+};
+---
+
+<Layout title="Antiraedus | Portfolio" description="Personal portfolio website showcasing projects, apps and creative work">
+	<StructuredData data={structuredData} />
+	<HeroSection />
+	<AboutSection />
+	<ProjectsSection />
+	<WritingLink />
+	<ContactSection />
+</Layout>
