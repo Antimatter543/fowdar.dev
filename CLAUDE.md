@@ -17,7 +17,7 @@ Anti's professional portfolio, live at **https://fowdar.dev** (Cloudflare Pages 
 | `npm run deploy` | Build, then `wrangler pages deploy dist --project-name fowdar-dev --branch main` (production) |
 
 ## Deploying
-`npm run deploy` publishes to production (fowdar.dev and www.fowdar.dev are custom domains on the Pages project; they need proxied CNAMEs to `fowdar-dev.pages.dev` in the zone, created 2026-11-30 with the `cf` CLI (`cf dns records list -z fowdar.dev`; wrangler's token has no DNS scope, `cf`'s does). `public/_redirects` 301s `/blog*` and `/rss.xml` to the blog. It cannot do host redirects; www -> apex would need a dashboard Redirect Rule). Needs `wrangler` logged in to Anti's Cloudflare account (OAuth). No git remote / CI: deploys are manual. A non-`main` `--branch` gives a preview URL `<branch>.fowdar-dev.pages.dev`. Free plan only.
+`npm run deploy` publishes to production (fowdar.dev and www.fowdar.dev are custom domains on the Pages project; they need proxied CNAMEs to `fowdar-dev.pages.dev` in the zone, created 2026-11-30 with the `cf` CLI (`cf dns records list -z fowdar.dev`; wrangler's token has no DNS scope, `cf`'s does). `public/_redirects` 301s `/blog*` and `/rss.xml` to the blog. It cannot do host redirects; www -> apex would need a dashboard Redirect Rule). Needs `wrangler` logged in to Anti's Cloudflare account (OAuth). Source: github.com/Antimatter543/fowdar.dev (no CI: push to GitHub and `npm run deploy` are separate, deploys are manual). A non-`main` `--branch` gives a preview URL `<branch>.fowdar-dev.pages.dev`. Free plan only.
 
 ## SEO / identity
 - Name shown everywhere is **Yuvraj Fowdar** (handle Anti / antiraedus): navbar wordmark, hero `<h1>`, About, footer, titles (`<Page> | Yuvraj Fowdar`).
