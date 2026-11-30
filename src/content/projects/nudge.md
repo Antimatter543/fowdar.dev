@@ -1,6 +1,6 @@
 ---
 title: "Nudge – Privacy-First ADHD App Blocker"
-description: "A free, open-source Android app blocker built for ADHD. Delay-to-open friction, in-app blocking of Reels / Shorts / TikTok feeds, reel counters and auto-kick — with zero internet permission. Break the scroll, take back your time."
+description: "Free, open-source Android app blocker built for ADHD and shipped on Google Play: a breathing-exercise delay before blocked apps open and in-app blocking of Reels, Shorts and TikTok, with zero internet permission."
 image: "/images/projects/nudge-feature.png"
 imageAlt: "Nudge — break the scroll, take back your time. A privacy-first Android app blocker."
 technologies: ["Kotlin", "Android", "Room DB", "Accessibility Service", "GPL-3.0"]
@@ -8,7 +8,8 @@ hasWriteup: false
 externalUrl: "https://play.google.com/store/apps/details?id=dev.astraedus.nudge&hl=en_AU"
 liveUrl: "https://play.google.com/store/apps/details?id=dev.astraedus.nudge&hl=en_AU"
 githubUrl: "https://github.com/astraedus/nudge"
-featured: true
+tier: "main"
+order: 1
 status: "completed"
 startDate: "2026-07-05"
 category: "Mobile App"

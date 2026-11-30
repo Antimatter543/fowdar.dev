@@ -1,0 +1,158 @@
+---
+// Compact "Other work" list: every `tier: 'other'` project as one hairline row
+// (year · linked title · one-line description · 2-3 tech words in mono).
+// Sits under the main project rows on the homepage and on /projects.
+import { getProjectsByTier, getProjectHref } from '../utils/projects';
+
+interface Props {
+  /** Heading level for the list label ('h3' under a section h2, 'h2' on /projects). */
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { headingLevel = 'h3' } = Astro.props;
+const Heading = headingLevel;
+const projects = await getProjectsByTier('other');
+// Inline SVG, not the U+2197 character: Chrome draws that as a blue emoji box.
+const EXT_ICON = '<svg class="ext-icon" width="0.8em" height="0.8em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>';
+---
+
+{projects.length > 0 && (
+  <div class="other-work">
+    <Heading class="other-label">Other work</Heading>
+    <ul class="other-list" role="list">
+      {projects.map((project) => {
+        const d = project.data;
+        const link = getProjectHref(project);
+        const external = link?.external ?? false;
+        return (
+          <li class="orow">
+            <span class="orow-year">{d.startDate.getFullYear()}</span>
+            <span class="orow-main">
+              {link ? (
+                <a
+                  class="orow-title"
+                  href={link.href}
+                  target={external ? '_blank' : undefined}
+                  rel={external ? 'noopener noreferrer' : undefined}
+                >{d.title}{external && <span class="orow-ext" aria-hidden="true" set:html={EXT_ICON} />}</a>
+              ) : (
+                <span class="orow-title">{d.title}</span>
+              )}
+              <span class="orow-desc">{d.description}</span>
+            </span>
+            <span class="orow-tech">{d.technologies.slice(0, 3).join(' · ')}</span>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+)}
+
+<style>
+  .other-work {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .other-label {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-mono);
+    font-weight: 400;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-dim);
+  }
+
+  .other-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .orow {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr) 13rem;
+    gap: 0 1.5rem;
+    align-items: baseline;
+    padding: 0.95rem 0;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .orow-year,
+  .orow-tech {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--color-text-dim);
+  }
+
+  .orow-tech {
+    text-align: right;
+  }
+
+  .orow-main {
+    min-width: 0;
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+
+  .orow-title {
+    margin-right: 0.6rem;
+    font-weight: 500;
+    color: var(--color-heading);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: color 0.25s ease, border-color 0.25s ease;
+  }
+
+  a.orow-title:hover,
+  a.orow-title:focus-visible {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .orow-ext {
+    display: inline-block;
+    margin-left: 0.3em;
+    vertical-align: -0.05em;
+    color: var(--color-text-dim);
+  }
+
+  .orow-desc {
+    color: var(--color-text-alt);
+  }
+
+  @media (max-width: 760px) {
+    .orow {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.3rem;
+      padding: 1rem 0;
+    }
+
+    .orow-year {
+      order: 0;
+    }
+
+    .orow-main {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .orow-title {
+      align-self: flex-start;
+      margin-right: 0;
+    }
+
+    .orow-tech {
+      text-align: left;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .orow-title {
+      transition: none;
+    }
+  }
+</style>

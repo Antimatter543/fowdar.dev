@@ -1,13 +1,14 @@
 ---
 title: "Alzheimer’s Detection with Vision Transformer"
-description: "Classifies ADNI brain MRI images into Alzheimer’s vs. healthy using a custom Vision Transformer (ViT) pipeline with augmentation and analytics."
+description: "Vision Transformer trained on UQ's HPC cluster to classify Alzheimer's disease from ADNI brain MRIs, reaching 67.9% test accuracy, and contributed as a reproducible pipeline to the open-source PatternAnalysis repo."
 image: "/images/projects/comp3710_2.gif"
 imageAlt: "Vision Transformer diagram and brain MRI grid"
 technologies: ["Python", "PyTorch", "NumPy", "Pandas", "scikit-learn", "ViT"]
 hasWriteup: false
 externalUrl: "https://github.com/shakes76/PatternAnalysis-2024/tree/topic-recognition/recognition/AlzheimerTransformer_s4753820"
 githubUrl: "https://github.com/shakes76/PatternAnalysis-2024/tree/topic-recognition/recognition/AlzheimerTransformer_s4753820"
-featured: true
+tier: "main"
+order: 5
 status: "completed"
 startDate: "2024-10-21"
 category: "Computer Vision"

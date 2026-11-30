@@ -1,6 +1,6 @@
 ---
 title: "Bilateral – EMDR Stimulation Tool"
-description: "Free, open-source EMDR bilateral stimulation tool with visual, audio, and haptic modes. No account, no tracking, no paywall."
+description: "Free, open-source EMDR bilateral stimulation tool with visual, audio and haptic modes, live on astraedus.dev; no account, no tracking."
 image: "/images/projects/bilateral-1.png"
 imageAlt: "Bilateral app showing amber stimulus dot on dark background with minimal controls"
 technologies: ["JavaScript", "CSS", "HTML"]
@@ -8,7 +8,8 @@ hasWriteup: false
 externalUrl: "https://astraedus.dev/bilateral/"
 githubUrl: "https://github.com/astraedus/bilateral"
 liveUrl: "https://astraedus.dev/bilateral/"
-featured: true
+tier: "other"
+order: 2
 status: "completed"
 startDate: "2026-04-12"
 category: "Web App"

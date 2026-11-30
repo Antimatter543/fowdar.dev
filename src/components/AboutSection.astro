@@ -124,9 +124,52 @@
           </div>
         </div>
       </div>
+      <div class="about-prints" data-about-prints>
+        <figure class="print print-1">
+          <img
+            src="/images/about-valedictorian.webp"
+            width="760"
+            height="950"
+            loading="lazy"
+            decoding="async"
+            alt="Yuvraj giving the valedictory speech at a lectern at his University of Queensland graduation"
+          />
+          <figcaption>Valedictory speech · UQ</figcaption>
+        </figure>
+        <figure class="print print-2">
+          <img
+            src="/images/about-snowboard.webp"
+            width="600"
+            height="750"
+            loading="lazy"
+            decoding="async"
+            alt="Yuvraj snowboarding down a snowy slope"
+          />
+          <figcaption>Snowboarding</figcaption>
+        </figure>
+      </div>
     </div>
   </div>
 </section>
+
+<script>
+  // Prints slide in from the side once, when About scrolls into view. Without
+  // JS, or under reduced motion, they simply sit in their resting pose.
+  const prints = document.querySelector<HTMLElement>('[data-about-prints]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prints && !reduce && 'IntersectionObserver' in window) {
+    prints.classList.add('is-armed');
+    const io = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          prints.classList.add('is-in');
+          io.disconnect();
+        }
+      }
+    }, { threshold: 0.2 });
+    io.observe(prints);
+  }
+</script>
 
 <style>
   .about-section {
@@ -232,10 +275,108 @@
 
   /* ---- Content Layout ---- */
   .about-content {
-    display: flex;
-    gap: 3rem;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    grid-template-areas:
+      "image text"
+      "prints text";
+    grid-template-rows: auto 1fr;
+    column-gap: 3rem;
+    row-gap: 3rem;
+    align-items: start;
     position: relative;
+  }
+
+  .about-image { grid-area: image; }
+  .about-text { grid-area: text; min-width: 0; }
+
+  /* ---- Prints: two photos dropped on the desk beside the text ---- */
+  .about-prints {
+    grid-area: prints;
+    position: relative;
+    height: 525px;
+  }
+
+  .print {
+    --r: 0deg;
+    position: absolute;
+    margin: 0;
+    padding: 8px 8px 0;
+    background: #fbf8f2;
+    border-radius: 2px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 10px 24px -8px rgba(0, 0, 0, 0.45);
+    transform: rotate(var(--r));
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+  }
+
+  .print img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 1px;
+  }
+
+  .print figcaption {
+    padding: 0.5rem 0.1rem 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    color: #4a453e;
+    text-align: center;
+  }
+
+  .print-1 {
+    --r: -4deg;
+    width: 185px;
+    top: 0;
+    left: 0;
+    z-index: 1;
+  }
+
+  .print-2 {
+    --r: 3deg;
+    width: 165px;
+    top: 262px;
+    left: 82px;
+    z-index: 2;
+  }
+
+  :global([data-theme="light"]) .print {
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(23, 20, 15, 0.12), 0 10px 22px -10px rgba(23, 20, 15, 0.35);
+  }
+
+  /* Entrance (JS arms it only when motion is allowed). */
+  .about-prints.is-armed .print {
+    opacity: 0;
+    transform: translateX(-48px) rotate(calc(var(--r) * 3));
+    transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.7s ease, box-shadow 0.35s ease;
+  }
+
+  .about-prints.is-armed .print-2 {
+    transition-delay: 0.18s;
+  }
+
+  .about-prints.is-in .print {
+    opacity: 1;
+    transform: rotate(var(--r));
+  }
+
+  @media (hover: hover) {
+    .about-prints .print:hover {
+      z-index: 3;
+      transform: translateY(-6px) rotate(calc(var(--r) * 0.3));
+      transition-delay: 0s;
+      transition-duration: 0.35s;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .print,
+    .about-prints .print:hover {
+      transition: none;
+      transform: rotate(var(--r));
+    }
   }
 
   /* ---- Profile Image ---- */
@@ -447,15 +588,50 @@
   }
 
   /* ---- Responsive ---- */
-  @media (max-width: 768px) {
+  @media (max-width: 800px) {
     .about-content {
-      flex-direction: column;
-      align-items: center;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "image"
+        "text"
+        "prints";
+      grid-template-rows: auto;
+      row-gap: 1.5rem;
+      justify-items: center;
       text-align: center;
     }
 
     .about-image {
       margin-bottom: 1rem;
+    }
+
+    .about-prints {
+      height: auto;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      padding: 0.5rem 0 1rem;
+    }
+
+    .print {
+      position: relative;
+      top: auto;
+      left: auto;
+      width: min(45%, 155px);
+      padding: 6px 6px 0;
+    }
+
+    .print-2 {
+      margin-top: 1.75rem;
+      margin-left: 0.15rem;
+    }
+
+    .print figcaption {
+      font-size: 0.6rem;
+      letter-spacing: 0;
+      white-space: nowrap;
+      padding: 0.4rem 0 0.5rem;
     }
 
     .split-image {

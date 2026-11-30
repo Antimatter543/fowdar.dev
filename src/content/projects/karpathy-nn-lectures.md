@@ -1,13 +1,14 @@
 ---
 title: "Karpathy Neural Network Lectures"
-description: "My runthrough of Karpathy's 'Zero to Hero' neural network lecture series, building NNs from scratch with detailed notes and implementations"
+description: "Worked through Karpathy's Zero to Hero series from scratch: micrograd autograd, makemore language models and a character-level GPT."
 image: "/images/projects/karpathy.png"
 imageAlt: "Neural network visualization from Karpathy's lecture series"
 technologies: ["Python", "Jupyter Notebook", "PyTorch", "NumPy", "Matplotlib"]
 hasWriteup: false
 externalUrl: "https://github.com/Antimatter543/karpathy-NN-lectures"
 githubUrl: "https://github.com/Antimatter543/karpathy-NN-lectures"
-featured: true
+tier: "other"
+order: 4
 status: "completed"
 startDate: "2023-02-22"
 category: "Machine Learning"

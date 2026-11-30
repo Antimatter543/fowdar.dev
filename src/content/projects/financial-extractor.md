@@ -1,15 +1,16 @@
 ---
 title: "Financial Statement Analysis Pipeline"
-description: "Automated financial statement extraction and analysis using GenAI. Processes financial PDFs, extracts key data, and generates structured reports with AI-powered insights."
+description: "GenAI pipeline built for a CommBank case study: it turns tabular financial-statement PDFs into validated CSVs and an AI-written summary report, after benchmarking local and API models for hallucinations."
 image: "/images/projects/financial-extractor-diagram.svg"
 imageAlt: "Financial extraction pipeline workflow diagram showing PDF processing through GenAI to structured outputs"
 technologies: ["Python", "GenAI", "Gemini API", "PDF Processing", "Data Analysis", "Automation"]
 hasWriteup: true
 githubUrl: "https://github.com/Antimatter543/Financial_Extractor"
-featured: true
+tier: "main"
+order: 6
 status: "completed"
-startDate: "2024-01-01"
-endDate: "2024-03-01"
+startDate: "2025-02-07"
+endDate: "2025-04-01"
 category: "Data Analysis"
 ---
 

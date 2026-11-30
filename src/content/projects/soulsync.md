@@ -1,6 +1,6 @@
 ---
 title: "SoulSync – Mood Tracker"
-description: "A privacy-first, open-source mood tracker. 10-point mood scale, rigorous activity-impact correlations, plain-language insights, and health-data (heart rate / HRV) correlation — all 100% on-device. No account, no cloud, no tracking."
+description: "Privacy-first, open-source mood tracker shipped on Google Play: it correlates mood with activities and heart-rate data entirely on-device, backed by 603 passing tests."
 image: "/images/projects/soulsync-feature.png"
 imageAlt: "SoulSync mood tracker — a private mood tracker, your data never leaves your phone"
 technologies: ["Expo SDK 56", "React Native", "TypeScript", "SQLite", "GitHub Actions", "Android"]
@@ -8,7 +8,8 @@ hasWriteup: false
 externalUrl: "https://play.google.com/store/apps/details?id=com.raeduslabs.soulsyncapp"
 liveUrl: "https://play.google.com/store/apps/details?id=com.raeduslabs.soulsyncapp"
 githubUrl: "https://github.com/Antimatter543/mood-tracker"
-featured: true
+tier: "main"
+order: 2
 status: "completed"
 startDate: "2025-03-24"
 category: "Mobile App"

@@ -19,17 +19,30 @@ export async function getAllProjects(): Promise<Project[]> {
   );
 }
 
+export type ProjectTier = 'main' | 'other';
+
 /**
- * Get featured projects only
+ * Get the projects in one tier ('main' rows or the compact 'other' list),
+ * sorted by their explicit `order` (then newest first as a tiebreak).
  */
-export async function getFeaturedProjects(): Promise<Project[]> {
-  const projects = await getCollection('projects', ({ data }: { data: any }) => {
-    return data.featured === true;
-  });
-  
-  return projects.sort((a: Project, b: Project) => 
-    b.data.startDate.getTime() - a.data.startDate.getTime()
+export async function getProjectsByTier(tier: ProjectTier): Promise<Project[]> {
+  const projects = await getCollection('projects', ({ data }) => data.tier === tier);
+  return projects.sort((a, b) =>
+    a.data.order - b.data.order || b.data.startDate.getTime() - a.data.startDate.getTime()
   );
+}
+
+/**
+ * Where a project row should link: its own page when it has a write-up (or no
+ * external URL at all), otherwise the external project / repo / live app.
+ * Returns null for `comingSoon` projects, which render as non-link rows.
+ */
+export function getProjectHref(project: Project): { href: string; external: boolean } | null {
+  const d = project.data;
+  if (d.comingSoon) return null;
+  const ext = d.externalUrl || d.liveUrl || d.githubUrl;
+  if (d.hasWriteup || !ext) return { href: `/projects/${project.slug}`, external: false };
+  return { href: ext, external: true };
 }
 
 /**

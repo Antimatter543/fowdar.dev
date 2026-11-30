@@ -2,6 +2,7 @@
 import AstraedusShowcase from './AstraedusShowcase.astro';
 import ShippedAppsRow from './ShippedAppsRow.astro';
 import ProjectGrid from './ProjectGrid.astro';
+import OtherWorkList from './OtherWorkList.astro';
 
 // Nudge and SoulSync get the feature panels above the list, so keep them out
 // of the row list to avoid showing them twice.
@@ -20,6 +21,7 @@ const SHOWCASED_SLUGS = ['nudge', 'soulsync'];
 
     <p class="list-label">More projects</p>
     <ProjectGrid exclude={SHOWCASED_SLUGS} />
+    <OtherWorkList />
 
     <div class="list-footer">
       <a href="/projects" class="arrow-link">All projects <span aria-hidden="true">&#8594;</span></a>

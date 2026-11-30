@@ -1,11 +1,12 @@
 ---
 title: "AI Sports 2021"
-description: "Creating competitive AI agents in a bomberman-like environment."
+description: "Team bot for the AI Sports 2021 bomberman-style tournament that reached the finals, using minimax and value functions rather than ML to fit a 2-core CPU limit."
 image: "/images/projects/game.gif"
 imageAlt: "AI Sports gameplay"
 technologies: ["Python", "Docker"]
 hasWriteup: true
-featured: true
+tier: "main"
+order: 8
 status: "completed"
 startDate: "2021-09-01"
 category: "AI & Game Development"

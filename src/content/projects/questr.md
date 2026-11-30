@@ -1,6 +1,6 @@
 ---
 title: "Questr - RPG Task Management"
-description: "A web application that gamifies productivity by transforming daily tasks into an RPG adventure with XP, levels, streaks, and friend leaderboards. Built with a microservices architecture on AWS, React, FastAPI and PostgreSQL. "
+description: "RPG-style productivity app (XP, levels, streaks, friend leaderboards) built for UQ's CSSE6400 Software Architecture course and deployed as auto-scaling AWS microservices with Terraform."
 image: "/images/projects/questr.png"
 imageAlt: "Questr web application interface showing task management with RPG elements"
 technologies: ["React", "Python", "FastAPI", "PostgreSQL", "AWS", "Docker", "Terraform", "AWS Cognito"]
@@ -8,7 +8,8 @@ hasWriteup: false
 externalUrl: "https://www.youtube.com/watch?v=LneaBOlSp8M"
 liveUrl: "https://questr.g11.csse6400.xyz"
 githubUrl: "https://www.youtube.com/watch?v=LneaBOlSp8M"
-featured: true
+tier: "other"
+order: 1
 status: "completed"
 startDate: "2025-04-01"
 endDate: "2025-05-01"

@@ -1,15 +1,16 @@
 ---
 title: "Dataplanet"
-description: "A 3D data visualisation project that displays datasets and live APIs about sustainability goals onto our planet."
+description: "Interactive 3D globe of live UN sustainability data, built as team lead; won UQCS Hackathon's Best Community Award and the Amazon ASDI Global Hackathon (1,500+ entries)."
 image: "/images/projects/dataplanet.png"
 imageAlt: "Dataplanet 3D visualisation"
 technologies: ["Node.js", "HTML", "GitHub Pages"]
 hasWriteup: false
 externalUrl: "https://antimatter543.github.io/Dataplanet/"
 liveUrl: "https://antimatter543.github.io/Dataplanet/"
-featured: false
+tier: "other"
+order: 3
 status: "completed"
-startDate: "2021-10-01"
+startDate: "2022-08-26"
 category: "Data Visualization"
 ---
 

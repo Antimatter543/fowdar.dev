@@ -1,6 +1,6 @@
 ---
 title: "Piano – Learn Music By Ear, For Free"
-description: "A free, open practice studio for piano and electric guitar. Every session tells you exactly what to do next and keeps a sharp record of what you've learned — fundamentals-first, plain language, beginner-friendly. No paywall."
+description: "Free, open-source practice app for piano, electric guitar and drums, live at music.raeduslabs.com: a prerequisite skill tree with spaced review tells learners exactly what to practise next."
 image: "/images/projects/piano.png"
 imageAlt: "Piano practice studio showing an interactive keyboard scale diagram, sheet music, and the tonight's-plan practice stand"
 technologies: ["Next.js 16", "React 19", "TypeScript", "Tailwind v4", "Tone.js", "VexFlow"]
@@ -8,7 +8,8 @@ hasWriteup: false
 externalUrl: "https://music.raeduslabs.com"
 liveUrl: "https://music.raeduslabs.com"
 githubUrl: "https://github.com/astraedus/piano"
-featured: true
+tier: "main"
+order: 4
 status: "in-progress"
 startDate: "2026-07-13"
 category: "Web App"

@@ -32,10 +32,13 @@ The site uses Astro's content collections system for structured content:
 
 - **Projects Collection** (`src/content/projects/`): Markdown files with frontmatter defining project metadata (title, description, technologies, dates, status, etc.). Projects can either have detailed writeups or link to external URLs
 - **Content Schema** (`src/content/config.ts`): Zod schema for the projects collection (Creatives were removed 2026-11-30; `/creatives*` 301s to the blog)
+- **Project tiers** (2026-11-30, replaced the old `featured` flag): every project has `tier: 'main' | 'other'` and an `order` number (lower first within the tier; `getProjectsByTier()` in `src/utils/projects.ts`). Current main order: nudge, soulsync, hytale-rl, piano, alzheimer-transformer, financial-extractor, codeduel, ai-sports-2021 (Anti wants AI Sports kept). Other: questr, bilateral, dataplanet, karpathy-nn-lectures, multi-thread-pass-cracker, flask-weather-viz. Change the order by editing frontmatter only.
+- **`description` is the outcome line**: one or two sentences leading with what the project achieved or shipped. It is shown in the rows, the compact list, the project page lede and the meta description. Only verifiable facts (project body, the repo README, Anti's resume in `~/Projects/2026-Resume`, `gh repo list Antimatter543` / `astraedus`); never invent metrics. Tech stays in `technologies` (shown as a mono line).
+- **`comingSoon`** (optional string, e.g. "Video coming soon"): for a project that isn't public yet (hytale-rl: private repo, no links allowed). The row shows the label as a small badge and is NOT a link; no URL fields are needed. Its `/projects/<slug>` page still builds from the body, so keep the body to approved facts.
 
 ### Page Structure
-- `src/pages/index.astro`: Main homepage, in order: hero (lensed starfield + name + Anti's line) -> about -> featured projects (Astraedus showcase, then the two shipped-apps panels, then the project rows) -> writing (`WritingLink.astro`: one row linking out to the blog) -> contact
-- `src/pages/projects.astro`: Projects showcase page
+- `src/pages/index.astro`: Main homepage, in order: hero (lensed starfield + name + Anti's line) -> about -> featured projects (Astraedus showcase, then the two shipped-apps panels, then the main-tier project rows, then the compact "Other work" list) -> writing (`WritingLink.astro`: one row linking out to the blog) -> contact
+- `src/pages/projects.astro`: editorial header, then ALL main-tier projects as rows (including Nudge/SoulSync), then "Other work". The old category/tech/status filters were removed with the glass cards.
 - `src/pages/projects/[slug].astro`: Dynamic project detail pages
 
 ### Components
@@ -45,7 +48,9 @@ The site uses Astro's content collections system for structured content:
   - The xkcd #137 strip is intentionally NOT on the portfolio; it lives on the blog.
   - `AstraedusShowcase.astro`: The first, full-width row of Featured Projects: the Astraedus autonomous-agent card linking to github.com/astraedus. The ouroboros (`public/images/astraedus-ouroboros.svg`, vectorised from the GitHub avatar) is painted through a CSS `mask-image`, so the same silhouette is monochrome at rest and an animated fire gradient on hover; rings, embers and the background wash all swap cool -> warm on hover. Tagline is a constant in the frontmatter.
   - `ShippedAppsRow.astro`: The second row of Featured Projects: two larger cards for the shipped Android apps (Nudge, SoulSync). Card copy (tagline, badges, the "why" quote) is defined in the component's frontmatter, while images and links are pulled from the projects collection via `getEntry` so they stay single-sourced with the project pages. Formerly a standalone `AppsSection`; the `#apps` id is kept on the row for old deep links.
-  - `ProjectGrid.astro` accepts an `exclude` prop (array of slugs); `ProjectsSection` passes `['nudge', 'soulsync']` so the apps are not shown twice.
+  - `ProjectGrid.astro`: the main-tier rows (year + ongoing marker, 16:10 thumbnail, serif title, outcome line, mono tech line, arrow; the whole row is the link, `getProjectHref()` decides internal page vs external URL, and external arrows are an inline SVG because Chrome renders the U+2197 character as an emoji box). Props: `exclude` (slugs; `ProjectsSection` passes `['nudge', 'soulsync']` so the apps are not shown twice) and `headingLevel` (`h3` on the homepage, `h2` on /projects).
+  - `OtherWorkList.astro`: the compact "Other work" list, one hairline row per `tier: 'other'` project: year, linked title, the description, 3 tech words in mono. Stacks below 760px. No cards, no carousels (Anti dislikes side-scrolling/moving content).
+  - `AboutSection.astro` has two polaroid-style prints in the left column under the profile image (`/images/about-valedictorian.webp`, UQ valedictory speech; `/images/about-snowboard.webp`), rotated -4deg / +3deg and overlapping. An IntersectionObserver adds `.is-armed` then `.is-in` once, so they slide in from the left, staggered; no JS or reduced motion = static resting pose. Below 800px they sit side by side under the text. The rest of the About section (pills, tech tiles) still predates the DESIGN.md revamp.
 - `src/layouts/`: Base layouts including main Layout.astro with global styles and metadata
 
 ### Utilities
