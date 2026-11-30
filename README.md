@@ -21,6 +21,6 @@ npm run deploy   # astro build && wrangler pages deploy dist --project-name fowd
 
 Requires `wrangler` logged in to the Cloudflare account that owns the `fowdar.dev` zone.
 `--branch main` is production; any other branch name gives a preview at `<branch>.fowdar-dev.pages.dev`.
-`www.fowdar.dev` redirects to the apex via `public/_redirects`.
+`public/_redirects` sends `/blog*` to the blog. The custom domains need proxied CNAME records (`@` and `www` -> `fowdar-dev.pages.dev`), added in the Cloudflare dashboard.
 
 See `CLAUDE.md` for architecture and `DESIGN.md` for the visual system.

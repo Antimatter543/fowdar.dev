@@ -9,15 +9,17 @@ interface Props {
   type?: 'website' | 'article';
   publishedTime?: string;
   tags?: string[];
+  noindex?: boolean;
 }
 
 const {
-  title = "Antiraedus | Portfolio",
-  description = "Personal portfolio website featuring projects, apps, and more.",
-  image = "/profile-top.jpg",
+  title = "Yuvraj Fowdar | Software Engineer",
+  description = "Yuvraj Fowdar (Anti / antiraedus): software engineer building full-stack apps, ML systems and tools for human agency.",
+  image = "/og-image.png",
   type = "website",
   publishedTime,
   tags = [],
+  noindex = false,
 } = Astro.props;
 
 // Absolute canonical URL for this page
@@ -25,29 +27,34 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
 // Resolve the OG/Twitter image to an absolute URL against the site origin
 const imageURL = new URL(image, Astro.site).toString();
+const isDefaultImage = image === '/og-image.png';
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
 		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<link rel="icon" type="image/x-icon" href="/favicon.ico" />
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
-		<meta name="author" content="Antiraedus" />
+		<meta name="author" content="Yuvraj Fowdar" />
+		<meta name="robots" content={noindex ? "noindex" : "index, follow"} />
+		<link rel="sitemap" href="/sitemap-index.xml" />
 
 		<!-- Canonical -->
-		<link rel="canonical" href={canonicalURL} />
+		{!noindex && <link rel="canonical" href={canonicalURL} />}
 
 		<!-- Open Graph -->
 		<meta property="og:type" content={type} />
 		<meta property="og:url" content={canonicalURL} />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
-		<meta property="og:site_name" content="Antiraedus" />
+		<meta property="og:site_name" content="Yuvraj Fowdar" />
 		<meta property="og:locale" content="en_US" />
 		<meta property="og:image" content={imageURL} />
+		{isDefaultImage && <meta property="og:image:width" content="1200" />}
+		{isDefaultImage && <meta property="og:image:height" content="630" />}
 		<meta property="og:image:alt" content={title} />
 
 		<!-- Twitter -->
@@ -55,6 +62,7 @@ const imageURL = new URL(image, Astro.site).toString();
 		<meta name="twitter:title" content={title} />
 		<meta name="twitter:description" content={description} />
 		<meta name="twitter:image" content={imageURL} />
+		<meta name="twitter:image:alt" content={title} />
 
 		{type === 'article' && publishedTime && (
 			<meta property="article:published_time" content={publishedTime} />
@@ -66,7 +74,6 @@ const imageURL = new URL(image, Astro.site).toString();
 		<link rel="preconnect" href="https://fonts.googleapis.com">
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
 		<title>{title}</title>
 
 		<!-- Cloudflare Web Analytics -->

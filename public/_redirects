@@ -1,0 +1,4 @@
+# The blog lives on its own site; send any old/guessed blog paths there.
+/blog                https://antimatter543.github.io/                301
+/blog/*              https://antimatter543.github.io/blog/:splat     301
+/rss.xml             https://antimatter543.github.io/                301

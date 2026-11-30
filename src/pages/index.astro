@@ -10,25 +10,37 @@ import StructuredData from '../components/StructuredData.astro';
 const siteUrl = Astro.site?.toString() ?? 'https://fowdar.dev/';
 const profileImage = new URL('/profile-top.jpg', siteUrl).toString();
 
+const LINKEDIN = 'https://www.linkedin.com/in/yuvraj-fowdar/';
+const GITHUB = 'https://github.com/Antimatter543';
+
 const structuredData = {
 	'@context': 'https://schema.org',
 	'@graph': [
 		{
 			'@type': 'Person',
-			name: 'Antiraedus',
+			'@id': `${siteUrl}#person`,
+			name: 'Yuvraj Fowdar',
+			alternateName: ['Anti', 'antiraedus'],
 			url: siteUrl,
 			image: profileImage,
+			jobTitle: 'Software Engineer',
+			knowsAbout: ['Software engineering', 'Full-stack development', 'Machine learning', 'Android development', 'Data science'],
+			sameAs: [LINKEDIN, GITHUB, 'https://antimatter543.github.io', 'https://www.youtube.com/@antiraedus'],
 		},
 		{
 			'@type': 'WebSite',
-			name: 'Antiraedus',
+			'@id': `${siteUrl}#website`,
+			name: 'Yuvraj Fowdar',
+			alternateName: 'fowdar.dev',
 			url: siteUrl,
+			inLanguage: 'en',
+			publisher: { '@id': `${siteUrl}#person` },
 		},
 	],
 };
 ---
 
-<Layout title="Antiraedus | Portfolio" description="Personal portfolio website showcasing projects, apps and creative work">
+<Layout title="Yuvraj Fowdar | Software Engineer" description="Yuvraj Fowdar (Anti / antiraedus) is a software engineer who builds full-stack apps, ML systems and shipped Android apps like Nudge and SoulSync.">
 	<StructuredData data={structuredData} />
 	<HeroSection />
 	<AboutSection />

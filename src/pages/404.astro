@@ -1,0 +1,79 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Page not found | Yuvraj Fowdar" description="This page drifted out of view." noindex>
+  <main class="lost">
+    <p class="eyebrow">404</p>
+    <h1>Nothing in this patch of sky.</h1>
+    <p class="lede">
+      The page you were looking for isn't here. Blog posts moved to
+      <a href="https://antimatter543.github.io/">antimatter543.github.io</a>.
+    </p>
+    <a class="arrow-link" href="/">Back home <span aria-hidden="true">&#8594;</span></a>
+  </main>
+</Layout>
+
+<style>
+  .lost {
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: clamp(8rem, 18vw, 12rem) 2rem clamp(5rem, 10vw, 8rem);
+    min-height: 60vh;
+  }
+
+  .eyebrow {
+    margin: 0 0 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    color: var(--color-text-dim);
+  }
+
+  h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--color-heading);
+  }
+
+  .lede {
+    margin: 1.25rem 0 2rem;
+    max-width: 60ch;
+    color: var(--color-text-alt);
+  }
+
+  .lede a,
+  .arrow-link {
+    color: var(--accent);
+  }
+
+  .arrow-link {
+    font-weight: 500;
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.25s ease;
+  }
+
+  .arrow-link span {
+    display: inline-block;
+    transition: transform 0.25s ease;
+  }
+
+  .arrow-link:hover {
+    border-bottom-color: var(--accent);
+  }
+
+  .arrow-link:hover span {
+    transform: translateX(4px);
+  }
+
+  @media (max-width: 600px) {
+    .lost {
+      padding-left: 1.25rem;
+      padding-right: 1.25rem;
+    }
+  }
+</style>

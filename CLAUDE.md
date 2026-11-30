@@ -17,7 +17,13 @@ Anti's professional portfolio, live at **https://fowdar.dev** (Cloudflare Pages 
 | `npm run deploy` | Build, then `wrangler pages deploy dist --project-name fowdar-dev --branch main` (production) |
 
 ## Deploying
-`npm run deploy` publishes to production (fowdar.dev and www.fowdar.dev are custom domains on the Pages project; www 301s to the apex via `public/_redirects`). Needs `wrangler` logged in to Anti's Cloudflare account (OAuth). No git remote / CI: deploys are manual. A non-`main` `--branch` gives a preview URL `<branch>.fowdar-dev.pages.dev`. Free plan only.
+`npm run deploy` publishes to production (fowdar.dev and www.fowdar.dev are custom domains on the Pages project; they need proxied CNAMEs to `fowdar-dev.pages.dev` in the zone, which wrangler's OAuth token cannot create (no DNS scope), so DNS changes go through the dashboard. `public/_redirects` 301s `/blog*` and `/rss.xml` to the blog. It cannot do host redirects; www -> apex would need a dashboard Redirect Rule). Needs `wrangler` logged in to Anti's Cloudflare account (OAuth). No git remote / CI: deploys are manual. A non-`main` `--branch` gives a preview URL `<branch>.fowdar-dev.pages.dev`. Free plan only.
+
+## SEO / identity
+- Name shown everywhere is **Yuvraj Fowdar** (handle Anti / antiraedus): navbar wordmark, hero `<h1>`, About, footer, titles (`<Page> | Yuvraj Fowdar`).
+- `Layout.astro` sets the per-page title/description, the canonical on https://fowdar.dev, OG + Twitter tags (default image `public/og-image.png`, 1200x630) and robots. Pass `noindex` for pages that shouldn't be indexed (404).
+- `index.astro` emits JSON-LD `Person` + `WebSite` (sameAs: LinkedIn, GitHub, the blog, YouTube).
+- Sitemap: `@astrojs/sitemap`, which leaves out the 404 page and project pages that are only external redirects (filter in `astro.config.mjs`). `public/robots.txt` points to it.
 
 ## Architecture
 
