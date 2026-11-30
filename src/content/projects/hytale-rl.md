@@ -4,8 +4,16 @@ description: "Self-play RL agents that 1v1 with swords, axes, maces, daggers, bo
 image: "/images/projects/hytale-rl.webp"
 imageAlt: "A grid of sixteen simultaneous Hytale sword duels between self-play agents"
 technologies: ["Python", "PyTorch", "PPO self-play", "Java (Hytale server plugin)", "CUDA"]
-hasWriteup: false
+hasWriteup: true
 comingSoon: "Video coming soon"
+loop:
+  webm: "/videos/hytale-rl-loop.webm"
+  mp4: "/videos/hytale-rl-loop.mp4"
+  poster: "/videos/hytale-rl-loop-poster.webp"
+replay:
+  src: "/replay/?embed=1"
+  poster: "/replay/poster.webp"
+  caption: "The final self-play agent (r9t, update 90,750) against a copy of itself: sword vs daggers, KO at 13.7 s. Fight 2 puts it against a scripted archer on a box. Rebuilt in 3D from the game server's per-tick trace."
 tier: "main"
 order: 3
 status: "in-progress"

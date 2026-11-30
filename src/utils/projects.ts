@@ -35,11 +35,13 @@ export async function getProjectsByTier(tier: ProjectTier): Promise<Project[]> {
 /**
  * Where a project row should link: its own page when it has a write-up (or no
  * external URL at all), otherwise the external project / repo / live app.
- * Returns null for `comingSoon` projects, which render as non-link rows.
+ * Returns null for `comingSoon` projects without a write-up page, which render
+ * as non-link rows (a comingSoon project with `hasWriteup: true` links to its
+ * own page, never to an external URL).
  */
 export function getProjectHref(project: Project): { href: string; external: boolean } | null {
   const d = project.data;
-  if (d.comingSoon) return null;
+  if (d.comingSoon) return d.hasWriteup ? { href: `/projects/${project.slug}`, external: false } : null;
   const ext = d.externalUrl || d.liveUrl || d.githubUrl;
   if (d.hasWriteup || !ext) return { href: `/projects/${project.slug}`, external: false };
   return { href: ext, external: true };

@@ -22,6 +22,12 @@ const projectsCollection = defineCollection({
     // Set while a project isn't public yet: the row shows this label (e.g.
     // "Video coming soon") and is not a link. No URLs needed.
     comingSoon: z.string().optional(),
+    // Optional looping, muted clip shown in place of `image` on the project row
+    // (poster = still for prefers-reduced-motion and before it loads).
+    loop: z.object({ webm: z.string(), mp4: z.string(), poster: z.string() }).optional(),
+    // Optional embedded 3D replay on the project page (/replay/?embed=1): a
+    // 16:9 iframe that loads only when scrolled near, poster image first.
+    replay: z.object({ src: z.string(), poster: z.string(), caption: z.string() }).optional(),
     status: z.enum(['completed', 'in-progress', 'planned']),
     startDate: z.string().transform((str) => new Date(str)),
     endDate: z.string().transform((str) => new Date(str)).optional(),

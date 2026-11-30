@@ -26,3 +26,6 @@ pnpm-debug.log*
 .claude/
 .vscode/
 
+
+# scripts/replay_loop.py scratch frames
+.loop-frames*/

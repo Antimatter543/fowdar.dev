@@ -37,8 +37,18 @@ const EXT_ICON = '<svg class="ext-icon" width="0.8em" height="0.8em" viewBox="0 
           rel={external ? 'noopener noreferrer' : undefined}
         >
           <span class="prow-year">{year}{d.status === 'in-progress' && <span class="prow-live">ongoing</span>}</span>
-          <span class="prow-thumb">
-            <img src={d.image} alt="" loading="lazy" decoding="async" />
+          <span class:list={['prow-thumb', { 'prow-thumb-loop': d.loop }]}>
+            {d.loop ? (
+              <Fragment>
+                <video autoplay muted loop playsinline preload="none" poster={d.loop.poster} aria-hidden="true" data-prow-loop>
+                  <source src={d.loop.webm} type="video/webm" />
+                  <source src={d.loop.mp4} type="video/mp4" />
+                </video>
+                <img class="prow-loop-still" src={d.loop.poster} alt="" loading="lazy" decoding="async" />
+              </Fragment>
+            ) : (
+              <img src={d.image} alt="" loading="lazy" decoding="async" />
+            )}
           </span>
           <span class="prow-body">
             <Heading class="prow-title">{d.title}</Heading>
@@ -54,6 +64,16 @@ const EXT_ICON = '<svg class="ext-icon" width="0.8em" height="0.8em" viewBox="0 
     );
   })}
 </ul>
+
+<script>
+  // Reduced motion: stop the looping clips outright (CSS already swaps in the still).
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll<HTMLVideoElement>('video[data-prow-loop]').forEach((v) => {
+      v.removeAttribute('autoplay');
+      v.pause();
+    });
+  }
+</script>
 
 <style>
   .project-rows {
@@ -101,7 +121,8 @@ const EXT_ICON = '<svg class="ext-icon" width="0.8em" height="0.8em" viewBox="0 
     background: var(--color-surface);
   }
 
-  .prow-thumb img {
+  .prow-thumb img,
+  .prow-thumb video {
     display: block;
     width: 100%;
     height: 100%;
@@ -183,8 +204,18 @@ const EXT_ICON = '<svg class="ext-icon" width="0.8em" height="0.8em" viewBox="0 
     transform: translateX(6px);
   }
 
-  a.prow:hover .prow-thumb img {
+  a.prow:hover .prow-thumb img,
+  a.prow:hover .prow-thumb video {
     opacity: 1;
+  }
+
+  /* Looping clip rows: the still sits underneath and only shows when motion is reduced. */
+  .prow-thumb-loop {
+    position: relative;
+  }
+
+  .prow-thumb-loop .prow-loop-still {
+    display: none;
   }
 
   @media (max-width: 760px) {
@@ -229,8 +260,17 @@ const EXT_ICON = '<svg class="ext-icon" width="0.8em" height="0.8em" viewBox="0 
     .prow,
     .prow-title,
     .prow-arrow,
-    .prow-thumb img {
+    .prow-thumb img,
+    .prow-thumb video {
       transition: none;
+    }
+
+    .prow-thumb-loop video {
+      display: none;
+    }
+
+    .prow-thumb-loop .prow-loop-still {
+      display: block;
     }
 
     .prow:hover .prow-arrow {

@@ -32,6 +32,8 @@ const endDate = entry.data.endDate ? formatProjectDate(entry.data.endDate) : 'Pr
 const duration = getProjectDuration(entry.data.startDate, entry.data.endDate);
 const statusText = entry.data.status === 'in-progress' ? 'in progress' : entry.data.status;
 const techLine = entry.data.technologies.join(' · ');
+const replay = entry.data.replay;
+const replayTitle = `${entry.data.title}: 3D fight replay`;
 ---
 
 <Layout title={`${entry.data.title} | Projects | Yuvraj Fowdar`} description={entry.data.description} image={entry.data.image}>
@@ -62,7 +64,22 @@ const techLine = entry.data.technologies.join(' · ');
               <p class="tech-line">{techLine}</p>
             )}
 
-            {entry.data.image && (
+            {entry.data.comingSoon && (
+              <p class="soon-badge">{entry.data.comingSoon}</p>
+            )}
+
+            {replay ? (
+              <figure class="replay">
+                <div class="replay-frame" data-replay-src={replay.src} data-replay-title={replayTitle}>
+                  <img class="replay-poster" src={replay.poster} alt="" width="1280" height="720" decoding="async" />
+                  <span class="replay-loading" aria-hidden="true">Loading the 3D replay…</span>
+                  <noscript>
+                    <iframe src={replay.src} title={replayTitle} loading="lazy"></iframe>
+                  </noscript>
+                </div>
+                <figcaption class="replay-caption">{replay.caption}</figcaption>
+              </figure>
+            ) : entry.data.image && (
               <div class="featured-image">
                 <img src={entry.data.image} alt={entry.data.imageAlt} />
               </div>
@@ -96,6 +113,34 @@ const techLine = entry.data.technologies.join(' · ');
     </article>
   </main>
 </Layout>
+
+<script>
+  // The replay iframe (WebGL + ~1 MB of three.js and fight data) is only created when its frame comes near the
+  // viewport; until then the poster still stands in.
+  document.querySelectorAll<HTMLElement>('.replay-frame[data-replay-src]').forEach((frame) => {
+    const start = () => {
+      if (frame.querySelector('iframe')) return;
+      const f = document.createElement('iframe');
+      f.src = frame.dataset.replaySrc!;
+      f.title = frame.dataset.replayTitle || '3D fight replay';
+      f.setAttribute('allow', 'fullscreen');
+      f.style.opacity = '0';
+      f.addEventListener('load', () => {
+        f.style.transition = 'opacity 0.4s ease';
+        f.style.opacity = '1';
+        frame.classList.remove('is-loading');
+        frame.classList.add('is-live');
+      });
+      frame.classList.add('is-loading');
+      frame.append(f);
+    };
+    if (!('IntersectionObserver' in window)) { start(); return; }
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); start(); }
+    }, { rootMargin: '300px 0px' });
+    io.observe(frame);
+  });
+</script>
 
 <style>
   /* ---- Layout ---- */
@@ -189,6 +234,91 @@ const techLine = entry.data.technologies.join(' · ');
     width: 100%;
     height: auto;
     display: block;
+  }
+
+  /* ---- Coming-soon badge (same look as the project rows') ---- */
+  .soon-badge {
+    display: inline-block;
+    margin: 1rem 0 0;
+    padding: 0.15rem 0.55rem;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  /* ---- Embedded 3D replay: poster first, the iframe swaps in when scrolled near ---- */
+  .replay {
+    margin: 2.5rem 0 0;
+  }
+
+  .replay-frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: #0a0a1a;
+  }
+
+  .replay-frame img,
+  .replay-frame :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+
+  .replay-frame img {
+    object-fit: cover;
+    transition: opacity 0.4s ease;
+  }
+
+  .replay-frame.is-live img,
+  .replay-frame.is-live .replay-loading {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .replay-loading {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-sm);
+    background: rgba(10, 10, 26, 0.75);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    color: var(--color-text-alt);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .replay-frame.is-loading .replay-loading {
+    opacity: 1;
+  }
+
+  @media (max-width: 600px) {
+    .replay-frame {
+      aspect-ratio: 4 / 3;   /* a phone-width 16:9 frame leaves too little room for the scene */
+    }
+  }
+
+  .replay-caption {
+    margin: 0.75rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.6;
+    letter-spacing: 0.02em;
+    color: var(--color-text-dim);
   }
 
   /* ---- Actions ---- */
