@@ -29,3 +29,4 @@ pnpm-debug.log*
 
 # scripts/replay_loop.py scratch frames
 .loop-frames*/
+__pycache__/
