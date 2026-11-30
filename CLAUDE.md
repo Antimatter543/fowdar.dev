@@ -17,7 +17,7 @@ Anti's professional portfolio, live at **https://fowdar.dev** (Cloudflare Pages 
 | `npm run deploy` | Build, then `wrangler pages deploy dist --project-name fowdar-dev --branch main` (production) |
 
 ## Deploying
-`npm run deploy` publishes to production (fowdar.dev and www.fowdar.dev are custom domains on the Pages project; they need proxied CNAMEs to `fowdar-dev.pages.dev` in the zone, which wrangler's OAuth token cannot create (no DNS scope), so DNS changes go through the dashboard. `public/_redirects` 301s `/blog*` and `/rss.xml` to the blog. It cannot do host redirects; www -> apex would need a dashboard Redirect Rule). Needs `wrangler` logged in to Anti's Cloudflare account (OAuth). No git remote / CI: deploys are manual. A non-`main` `--branch` gives a preview URL `<branch>.fowdar-dev.pages.dev`. Free plan only.
+`npm run deploy` publishes to production (fowdar.dev and www.fowdar.dev are custom domains on the Pages project; they need proxied CNAMEs to `fowdar-dev.pages.dev` in the zone, created 2026-11-30 with the `cf` CLI (`cf dns records list -z fowdar.dev`; wrangler's token has no DNS scope, `cf`'s does). `public/_redirects` 301s `/blog*` and `/rss.xml` to the blog. It cannot do host redirects; www -> apex would need a dashboard Redirect Rule). Needs `wrangler` logged in to Anti's Cloudflare account (OAuth). No git remote / CI: deploys are manual. A non-`main` `--branch` gives a preview URL `<branch>.fowdar-dev.pages.dev`. Free plan only.
 
 ## SEO / identity
 - Name shown everywhere is **Yuvraj Fowdar** (handle Anti / antiraedus): navbar wordmark, hero `<h1>`, About, footer, titles (`<Page> | Yuvraj Fowdar`).
@@ -35,7 +35,7 @@ The site uses Astro's content collections system for structured content:
 - **Content Schema** (`src/content/config.ts`): Zod schemas for the projects and creatives collections
 
 ### Page Structure
-- `src/pages/index.astro`: Main homepage, in order: hero (lensed starfield + Anti's line) -> manifesto (the xkcd strip) -> about -> featured projects (Astraedus showcase, then the two shipped-apps panels, then the project rows) -> writing (`WritingLink.astro`: one row linking out to the blog) -> contact
+- `src/pages/index.astro`: Main homepage, in order: hero (lensed starfield + name + Anti's line) -> about -> featured projects (Astraedus showcase, then the two shipped-apps panels, then the project rows) -> writing (`WritingLink.astro`: one row linking out to the blog) -> contact
 - `src/pages/projects.astro`: Projects showcase page
 - `src/pages/creatives.astro` + `src/pages/creatives/[slug].astro`: creative writing
 - `src/pages/projects/[slug].astro`: Dynamic project detail pages
@@ -44,7 +44,7 @@ The site uses Astro's content collections system for structured content:
 - **Visual system: read `DESIGN.md` first.** The 2026-09-21 "Observatory" revamp: near-black space, starlight-gold accent, Instrument Serif for headings/voice lines, JetBrains Mono for meta, Inter body, flat editorial layout (rows + hairlines, no glass cards, no pills, motion budget spent only on the hero sky and the Astraedus emblem). Tokens live in `Layout.astro`; legacy names (`--primary-color`, `--glass-*`, `--radius-lg/xl`) are mapped onto the new tokens so old code degrades gracefully, but new code should use the new names.
 - `src/components/`: Reusable Astro components for sections (Hero, Manifesto, About, Projects, Writing, Contact, Navbar, Footer)
   - `HeroSection.astro` + `src/utils/observatory-sky.js`: the first screen. The canvas is a 3-layer parallax starfield with a real point-mass gravitational lens (theta+/theta- images, Einstein ring), an idle Lissajous wander confined to the upper sky, pointer-follow while hovered, occasional meteors, theme-aware colors (parchment star chart in light), a static render under `prefers-reduced-motion`, and it pauses when offscreen. The headline is Anti's own About line.
-  - `ManifestoSection.astro`: the xkcd #137 strip that used to BE the hero, now one beat down with credit.
+  - The xkcd #137 strip is intentionally NOT on the portfolio; it lives on the blog.
   - `AstraedusShowcase.astro`: The first, full-width row of Featured Projects: the Astraedus autonomous-agent card linking to github.com/astraedus. The ouroboros (`public/images/astraedus-ouroboros.svg`, vectorised from the GitHub avatar) is painted through a CSS `mask-image`, so the same silhouette is monochrome at rest and an animated fire gradient on hover; rings, embers and the background wash all swap cool -> warm on hover. Tagline is a constant in the frontmatter.
   - `ShippedAppsRow.astro`: The second row of Featured Projects: two larger cards for the shipped Android apps (Nudge, SoulSync). Card copy (tagline, badges, the "why" quote) is defined in the component's frontmatter, while images and links are pulled from the projects collection via `getEntry` so they stay single-sourced with the project pages. Formerly a standalone `AppsSection`; the `#apps` id is kept on the row for old deep links.
   - `ProjectGrid.astro` accepts an `exclude` prop (array of slugs); `ProjectsSection` passes `['nudge', 'soulsync']` so the apps are not shown twice.
