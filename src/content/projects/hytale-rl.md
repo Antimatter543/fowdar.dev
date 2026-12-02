@@ -26,7 +26,7 @@ clips:
   - webm: "/videos/hytale-rl/brain.webm"
     mp4: "/videos/hytale-rl/brain.mp4"
     poster: "/videos/hytale-rl/brain-poster.webp"
-    caption: "From the explainer: every decision, the network turns 129 numbers into one pick per button group, 15 times a second (bars illustrative)."
+    caption: "From the explainer: every decision, the network turns what it observes into one pick per button group, 15 times a second (bars illustrative)."
 shorts:
   - id: "xRecGnSQom4"
     title: "How my AIs learned the bow"
