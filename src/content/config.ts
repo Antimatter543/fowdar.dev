@@ -28,6 +28,21 @@ const projectsCollection = defineCollection({
     // Optional embedded 3D replay on the project page (/replay/?embed=1): a
     // 16:9 iframe that loads only when scrolled near, poster image first.
     replay: z.object({ src: z.string(), poster: z.string(), caption: z.string() }).optional(),
+    // Optional short muted loops on the project page ("Clips"): each plays only while on screen (not under
+    // prefers-reduced-motion); poster = the still shown until then. Caption = what is visible, nothing more.
+    clips: z.array(z.object({
+      webm: z.string(),
+      mp4: z.string(),
+      poster: z.string(),
+      caption: z.string(),
+    })).optional(),
+    // Optional YouTube Shorts on the project page ("Shorts"): a static grid of 9:16 posters (stored locally) that
+    // swap to a youtube-nocookie iframe on click; without JS each is a plain link to youtube.com/shorts/<id>.
+    shorts: z.array(z.object({
+      id: z.string().regex(/^[A-Za-z0-9_-]{11}$/, 'a YouTube video id'),
+      title: z.string(),
+      poster: z.string(),
+    })).optional(),
     status: z.enum(['completed', 'in-progress', 'planned']),
     startDate: z.string().transform((str) => new Date(str)),
     endDate: z.string().transform((str) => new Date(str)).optional(),

@@ -34,6 +34,10 @@ const statusText = entry.data.status === 'in-progress' ? 'in progress' : entry.d
 const techLine = entry.data.technologies.join(' · ');
 const replay = entry.data.replay;
 const replayTitle = `${entry.data.title}: 3D fight replay`;
+const clips = entry.data.clips ?? [];
+const shorts = entry.data.shorts ?? [];
+// An odd count lets the first clip span the full width, so the two-column grid never ends on a lone tile.
+const clipsLead = clips.length % 2 === 1;
 ---
 
 <Layout title={`${entry.data.title} | Projects | Yuvraj Fowdar`} description={entry.data.description} image={entry.data.image}>
@@ -103,6 +107,61 @@ const replayTitle = `${entry.data.title}: 3D fight replay`;
             <Content />
           </div>
 
+          {clips.length > 0 && (
+            <section class="media-sec" aria-labelledby="clips-title">
+              <h2 id="clips-title" class="media-title">Clips</h2>
+              <p class="media-lede">Short muted loops from the project's recordings.</p>
+              {/* Without JS, browsers force controls onto every <video>, painting a grey box over the still; swap in the <noscript> copy, which has its poster. */}
+              <noscript><style is:inline>video[data-clip] { display: none; }</style></noscript>
+              <div class:list={['clips', { 'clips-lead': clipsLead }]}>
+                {clips.map((c) => (
+                  <figure class="clip">
+                    <div class="clip-frame">
+                      <img class="clip-still" src={c.poster} alt="" width="960" height="540" loading="lazy" decoding="async" />
+                      <video class="clip-video" muted loop playsinline preload="none" disablepictureinpicture
+                        controlslist="nodownload noremoteplayback" width="960" height="540" data-clip>
+                        <source src={c.webm} type="video/webm" />
+                        <source src={c.mp4} type="video/mp4" />
+                      </video>
+                      <noscript>
+                        <video class="clip-video" muted loop playsinline preload="none" controls poster={c.poster} width="960" height="540">
+                          <source src={c.webm} type="video/webm" />
+                          <source src={c.mp4} type="video/mp4" />
+                        </video>
+                      </noscript>
+                    </div>
+                    <figcaption class="clip-caption">{c.caption}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {shorts.length > 0 && (
+            <section class="media-sec" aria-labelledby="shorts-title">
+              <h2 id="shorts-title" class="media-title">Shorts</h2>
+              <p class="media-lede">Vertical videos on YouTube. Select one to play it here.</p>
+              <ul class="shorts">
+                {shorts.map((s) => (
+                  <li class="short">
+                    <a class="short-link" href={`https://www.youtube.com/shorts/${s.id}`} target="_blank" rel="noopener noreferrer"
+                      data-short-id={s.id} data-short-title={s.title}>
+                      <img src={s.poster} alt="" width="405" height="720" loading="lazy" decoding="async" />
+                      <span class="short-play" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg>
+                      </span>
+                      <span class="sr-only">Play “{s.title}” (YouTube)</span>
+                    </a>
+                    <p class="short-title" aria-hidden="true">{s.title}</p>
+                  </li>
+                ))}
+              </ul>
+              <a class="arrow-link" href="https://www.youtube.com/@antiraedus/shorts" target="_blank" rel="noopener noreferrer">
+                All Shorts on YouTube <span class="arrow" aria-hidden="true">&rarr;</span>
+              </a>
+            </section>
+          )}
+
           <div class="blog-navigation">
             <a href="/projects" class="back-link">
               <span class="arrow" aria-hidden="true">&larr;</span> Back to all projects
@@ -139,6 +198,66 @@ const replayTitle = `${entry.data.title}: 3D fight replay`;
       if (entries.some((e) => e.isIntersecting)) { io.disconnect(); start(); }
     }, { rootMargin: '300px 0px' });
     io.observe(frame);
+  });
+
+  // Clips: nothing loads until a clip is near the screen (preload="none", lazy still). The markup has no controls:
+  // an unloaded <video controls> paints an opaque grey box over the still, so without JS the still simply shows.
+  // Near the viewport each clip gets the still as its poster plus native controls (pause; under reduced motion,
+  // play). It plays only while at least a third of it is visible and pauses when it leaves. Under reduced motion
+  // none autoplays. A clip the viewer paused stays paused.
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clipVideos = document.querySelectorAll<HTMLVideoElement>('video[data-clip]');
+  const prepClip = (v: HTMLVideoElement) => {
+    const still = v.parentElement?.querySelector<HTMLImageElement>('.clip-still');
+    if (still) v.poster = still.currentSrc || still.src;
+    v.controls = true;
+  };
+  if ('IntersectionObserver' in window) {
+    const prepIO = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { prepIO.unobserve(e.target); prepClip(e.target as HTMLVideoElement); } });
+    }, { rootMargin: '300px 0px' });
+    clipVideos.forEach((v) => prepIO.observe(v));
+  } else {
+    clipVideos.forEach(prepClip);
+  }
+  if (!reduceMotion && clipVideos.length) {
+    const held = new WeakSet<HTMLVideoElement>();    // paused by the viewer
+    const ours = new WeakSet<HTMLVideoElement>();    // a pause we are issuing right now
+    const play = (v: HTMLVideoElement) => { if (!held.has(v)) v.play().catch(() => {}); };
+    clipVideos.forEach((v) => {
+      v.addEventListener('pause', () => { if (ours.has(v)) ours.delete(v); else held.add(v); });
+      v.addEventListener('play', () => held.delete(v));
+    });
+    if (!('IntersectionObserver' in window)) {
+      clipVideos.forEach(play);
+    } else {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          const v = e.target as HTMLVideoElement;
+          if (e.isIntersecting) play(v);
+          else if (!v.paused) { ours.add(v); v.pause(); }
+        });
+      }, { threshold: 0.35 });
+      clipVideos.forEach((v) => io.observe(v));
+    }
+  }
+
+  // Shorts: the tile is a link to youtube.com/shorts/<id> (works without JS). A plain click swaps it for the
+  // youtube-nocookie player, so no YouTube request is made until the viewer asks for one.
+  document.querySelectorAll<HTMLAnchorElement>('a.short-link[data-short-id]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      const f = document.createElement('iframe');
+      f.src = `https://www.youtube-nocookie.com/embed/${link.dataset.shortId}?autoplay=1&playsinline=1`;
+      f.title = link.dataset.shortTitle || 'YouTube Short';
+      f.className = 'short-player';
+      f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
+      f.setAttribute('allowfullscreen', '');
+      f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      link.replaceWith(f);
+      f.focus();
+    });
   });
 </script>
 
@@ -510,6 +629,182 @@ const replayTitle = `${entry.data.title}: 3D fight replay`;
     margin: 3rem 0;
   }
 
+  /* ---- Media sections (Clips, Shorts): static grids, no carousels ---- */
+  .media-sec {
+    margin-top: clamp(3rem, 6vw, 4rem);
+    padding-top: 2rem;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .media-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;          /* same as the body's h2 */
+    font-size: 2.1rem;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--color-heading);
+  }
+
+  .media-lede {
+    margin: 0.6rem 0 1.75rem;
+    color: var(--color-text-alt);
+    font-size: 1rem;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Clips: two columns; with an odd count the first one spans both. One column on phones. */
+  .clips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 1.25rem;
+  }
+
+  .clips-lead .clip:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .clip {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .clip-frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: #0a0a1a;
+  }
+
+  /* The still sits under the video; the video is transparent until its first frame, then covers it. */
+  .clip-still,
+  .clip-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .clip-caption {
+    margin: 0.7rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.6;
+    letter-spacing: 0.02em;
+    color: var(--color-text-dim);
+  }
+
+  /* Shorts: 9:16 tiles, four across, two by two on narrow screens. */
+  .shorts {
+    list-style: none;
+    margin: 0 0 1.75rem;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem 1rem;
+  }
+
+  .short {
+    min-width: 0;
+  }
+
+  .short-link,
+  .short :global(.short-player) {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: #0a0a1a;
+  }
+
+  .short-link img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    opacity: 0.9;
+    transition: opacity 0.3s ease;
+  }
+
+  .short-play {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 3rem;
+    height: 3rem;
+    margin: -1.5rem 0 0 -1.5rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(10, 10, 26, 0.7);
+    color: #f2f0ff;
+    transition: color 0.3s ease, border-color 0.3s ease;
+  }
+
+  .short-play svg {
+    margin-left: 2px;
+  }
+
+  .short-link:hover img,
+  .short-link:focus-visible img {
+    opacity: 1;
+  }
+
+  .short-link:hover .short-play,
+  .short-link:focus-visible .short-play {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .short-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .short-title {
+    margin: 0.6rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    color: var(--color-text-alt);
+  }
+
+  @media (max-width: 640px) {
+    .media-title {
+      font-size: 1.7rem;
+    }
+
+    .clips {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .shorts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
   /* ---- Navigation ---- */
   .blog-navigation {
     margin-top: 3rem;
@@ -552,7 +847,9 @@ const replayTitle = `${entry.data.title}: 3D fight replay`;
 
   @media (prefers-reduced-motion: reduce) {
     .back-link .arrow,
-    .arrow-link .arrow {
+    .arrow-link .arrow,
+    .short-link img,
+    .short-play {
       transition: none;
     }
 

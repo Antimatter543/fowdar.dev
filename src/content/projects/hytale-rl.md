@@ -14,6 +14,32 @@ replay:
   src: "/replay/?embed=1"
   poster: "/replay/poster.webp"
   caption: "The final self-play agent (r9t, update 90,750) against a copy of itself: sword vs daggers, KO at 13.7 s. Fight 2 puts it against a scripted archer on a box. Rebuilt in 3D from the game server's per-tick trace."
+clips:
+  - webm: "/videos/hytale-rl/melee.webm"
+    mp4: "/videos/hytale-rl/melee.mp4"
+    poster: "/videos/hytale-rl/melee-poster.webp"
+    caption: "Sword vs mace, two trained agents. The mace jumps in and lands a slam for 29 % of the sword's HP (slow motion); the sword then lands nine hits in a row and wins."
+  - webm: "/videos/hytale-rl/bow.webm"
+    mp4: "/videos/hytale-rl/bow.mp4"
+    poster: "/videos/hytale-rl/bow-poster.webp"
+    caption: "Bow vs sword: a bow-only agent shoots and backs away while a sword agent chases it. The archer won this fight on full HP."
+  - webm: "/videos/hytale-rl/brain.webm"
+    mp4: "/videos/hytale-rl/brain.mp4"
+    poster: "/videos/hytale-rl/brain-poster.webp"
+    caption: "From the explainer: every decision, the network turns 129 numbers into one pick per button group, 15 times a second (bars illustrative)."
+shorts:
+  - id: "xRecGnSQom4"
+    title: "How my AIs learned the bow"
+    poster: "/images/projects/hytale-rl/short-xRecGnSQom4.webp"
+  - id: "L9OrBZ_NI3o"
+    title: "An AI archer's brain, live in a fight"
+    poster: "/images/projects/hytale-rl/short-L9OrBZ_NI3o.webp"
+  - id: "WqxzcVHenuY"
+    title: "AI swordsman vs the AI archer trained to beat it"
+    poster: "/images/projects/hytale-rl/short-WqxzcVHenuY.webp"
+  - id: "rkOxV-1AssY"
+    title: "My Hytale AI survived on 10% HP"
+    poster: "/images/projects/hytale-rl/short-rkOxV-1AssY.webp"
 tier: "main"
 order: 3
 status: "in-progress"
@@ -28,4 +54,4 @@ category: "Reinforcement Learning"
 - An early agent beat Hytale's built-in NPC combat AI 128-0; in the first human playtest I lost 4-8 to the agent.
 - A live watch mode lets you spectate the agents from the game client.
 
-The project isn't public yet; a video is coming soon.
+The code isn't public yet. Short clips from the project are below; the full video is coming soon.
