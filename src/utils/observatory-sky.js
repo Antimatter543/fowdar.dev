@@ -99,7 +99,7 @@ export class ObservatorySky {
 
     // Double-click the empty sky (not the headline text or links) to summon / dismiss the lens.
     this.host.addEventListener('dblclick', (e) => {
-      if (e.target.closest('a, button, h1, p')) return;
+      if (e.target.closest('a, button, h1, p, figure')) return;
       this.lensOn = !this.lensOn;
       if (this.lensOn) {
         const r = this.host.getBoundingClientRect();
