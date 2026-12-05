@@ -6,8 +6,9 @@ imageAlt: "Financial extraction pipeline workflow diagram showing PDF processing
 technologies: ["Python", "GenAI", "Gemini API", "PDF Processing", "Data Analysis", "Automation"]
 hasWriteup: true
 githubUrl: "https://github.com/Antimatter543/Financial_Extractor"
+preview: "/images/projects/peek/financial-extractor.webp"
 tier: "main"
-order: 7
+order: 8
 status: "completed"
 startDate: "2025-02-07"
 endDate: "2025-04-01"

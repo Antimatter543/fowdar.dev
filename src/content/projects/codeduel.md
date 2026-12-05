@@ -7,8 +7,9 @@ technologies: ["TypeScript", "Python", "AWS", "Docker", "Flask", "Judge0", "Beau
 hasWriteup: false
 externalUrl: "https://github.com/Antimatter543/CodeClash"
 githubUrl: "https://github.com/Antimatter543/CodeClash"
+preview: "/images/projects/peek/codeduel.webp"
 tier: "main"
-order: 8
+order: 9
 status: "completed"
 startDate: "2024-08-15"
 category: "Web Application"

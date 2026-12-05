@@ -8,6 +8,7 @@ hasWriteup: false
 externalUrl: "https://music.raeduslabs.com"
 liveUrl: "https://music.raeduslabs.com"
 githubUrl: "https://github.com/astraedus/piano"
+preview: "/images/projects/peek/piano.webp"
 tier: "other"
 order: 1
 status: "in-progress"

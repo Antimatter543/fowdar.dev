@@ -8,6 +8,7 @@ hasWriteup: false
 externalUrl: "https://astraedus.dev/bilateral/"
 githubUrl: "https://github.com/astraedus/bilateral"
 liveUrl: "https://astraedus.dev/bilateral/"
+preview: "/images/projects/peek/bilateral.webp"
 tier: "other"
 order: 2
 status: "completed"

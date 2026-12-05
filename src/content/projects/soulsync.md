@@ -1,6 +1,6 @@
 ---
 title: "SoulSync – Mood Tracker"
-description: "Privacy-first, open-source mood tracker shipped on Google Play: it correlates mood with activities and heart-rate data entirely on-device, backed by 603 passing tests."
+description: "A mood tracker on Google Play with 100+ installs. Rate your day, tag what you did, and it shows you what actually moves your mood. No account, no cloud: your data never leaves your phone."
 image: "/images/projects/soulsync-feature.png"
 imageAlt: "SoulSync mood tracker — a private mood tracker, your data never leaves your phone"
 technologies: ["Expo SDK 56", "React Native", "TypeScript", "SQLite", "GitHub Actions", "Android"]
@@ -8,7 +8,7 @@ hasWriteup: false
 externalUrl: "https://play.google.com/store/apps/details?id=com.raeduslabs.soulsyncapp"
 liveUrl: "https://play.google.com/store/apps/details?id=com.raeduslabs.soulsyncapp"
 githubUrl: "https://github.com/Antimatter543/mood-tracker"
-tagline: "A mood tracker that never phones home."
+tagline: "People use it, and it helps. Free, open source, 100% on-device."
 prints:
   - src: "/images/projects/soulsync/print-year.webp"
     alt: "SoulSync statistics: a year of days as a green mood heatmap"
@@ -22,6 +22,9 @@ prints:
     alt: "SoulSync insights: a 24-day streak, average mood 6.4 over 102 entries, and a plain-English summary"
     caption: "Insights"
     shape: "tall"
+reviews:
+  - quote: "…what I love most is how it has helped me understand myself better … It's actually helped me become more self aware."
+    date: "Nov 2026"
 links:
   - label: "Get it on Google Play"
     href: "https://play.google.com/store/apps/details?id=com.raeduslabs.soulsyncapp"

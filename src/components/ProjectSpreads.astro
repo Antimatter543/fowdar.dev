@@ -74,6 +74,15 @@ const PLAY_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="current
           </h3>
           {tagline && <p class="spread-tagline">{tagline}</p>}
           <p class="spread-desc">{d.description}</p>
+          {d.reviews?.map((review) => (
+            <figure class="spread-review">
+              <blockquote>“{review.quote}”</blockquote>
+              <figcaption>
+                <span class="stars" role="img" aria-label="5 out of 5 stars">★★★★★</span>
+                {review.source}<span class="sep">·</span>{review.date}
+              </figcaption>
+            </figure>
+          ))}
           <p class="spread-tech">{tech}</p>
           {(links.length > 0 || d.comingSoon) && (
             <div class="spread-links">
@@ -284,7 +293,10 @@ const PLAY_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="current
 
   .spread-tagline {
     margin: 0.55rem 0 0;
-    font-size: 1.08rem;
+    max-width: 52ch;
+    text-wrap: balance;
+    font-size: 1.12rem;
+    line-height: 1.45;
     font-style: italic;
     color: var(--accent);
   }
@@ -296,8 +308,47 @@ const PLAY_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="current
     line-height: 1.7;
   }
 
+  /* A real review, quoted: thin accent rule, the stars and where it came from underneath. */
+  .spread-review {
+    margin: 1.15rem 0 0;
+    max-width: 52ch;
+    padding-left: 1rem;
+    border-left: 2px solid var(--accent);
+  }
+
+  .spread-review + .spread-review {
+    margin-top: 0.85rem;
+  }
+
+  .spread-review blockquote {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-style: normal;
+    line-height: 1.6;
+    color: var(--color-heading);
+  }
+
+  .spread-review figcaption {
+    margin-top: 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: var(--color-text-dim);
+  }
+
+  .spread-review .stars {
+    margin-right: 0.6em;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+  }
+
+  .spread-review .sep {
+    margin: 0 0.5em;
+  }
+
   .spread-tech {
-    margin: 0.9rem 0 0;
+    margin: 1.1rem 0 0;
     font-family: var(--font-mono);
     font-size: 0.78rem;
     letter-spacing: 0.04em;

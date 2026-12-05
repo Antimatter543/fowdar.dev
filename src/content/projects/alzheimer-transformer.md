@@ -7,8 +7,9 @@ technologies: ["Python", "PyTorch", "NumPy", "Pandas", "scikit-learn", "ViT"]
 hasWriteup: false
 externalUrl: "https://github.com/shakes76/PatternAnalysis-2024/tree/topic-recognition/recognition/AlzheimerTransformer_s4753820"
 githubUrl: "https://github.com/shakes76/PatternAnalysis-2024/tree/topic-recognition/recognition/AlzheimerTransformer_s4753820"
+preview: "/images/projects/peek/alzheimer-transformer.webp"
 tier: "main"
-order: 6
+order: 7
 status: "completed"
 startDate: "2024-10-21"
 category: "Computer Vision"

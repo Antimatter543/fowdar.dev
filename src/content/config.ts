@@ -54,8 +54,17 @@ const projectsCollection = defineCollection({
       shape: z.enum(['wide', 'tall']).default('tall'),
       video: z.object({ webm: z.string(), mp4: z.string() }).optional(),
     })).min(2).max(3).optional(),
-    // One short line under the name in the spread (falls back to the part of `title` after the dash).
+    // The headline line under the name in the spread: the most interesting facts about the project
+    // (falls back to the part of `title` after the dash).
     tagline: z.string().optional(),
+    // Real user reviews quoted in the spread. `quote` is verbatim (an excerpt may use "…"); no reviewer names.
+    reviews: z.array(z.object({
+      quote: z.string(),
+      source: z.string().default('Google Play review'),
+      date: z.string(),
+    })).max(2).optional(),
+    // Small image (or animated webp) shown beside the cursor when a compact-list row is hovered. Defaults to `image`.
+    preview: z.string().optional(),
     // Links shown in the spread, first = primary. Without it the spread links where the row would.
     links: z.array(z.object({ label: z.string(), href: z.string() })).optional(),
     status: z.enum(['completed', 'in-progress', 'planned']),

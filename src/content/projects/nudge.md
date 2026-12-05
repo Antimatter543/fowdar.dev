@@ -1,6 +1,6 @@
 ---
 title: "Nudge – Privacy-First ADHD App Blocker"
-description: "Free, open-source Android app blocker built for ADHD and shipped on Google Play: a breathing-exercise delay before blocked apps open and in-app blocking of Reels, Shorts and TikTok, with zero internet permission."
+description: "An open-source Android app blocker for ADHD, on Google Play with zero data collection. I work directly with the people who use it: 17 users have filed 37 issues and 3 outside contributors have merged pull requests. Each release is written and tested on a real phone by a coding agent, then shipped by CI."
 image: "/images/projects/nudge-feature.png"
 imageAlt: "Nudge — break the scroll, take back your time. A privacy-first Android app blocker."
 technologies: ["Kotlin", "Android", "Room DB", "Accessibility Service", "GPL-3.0"]
@@ -8,7 +8,7 @@ hasWriteup: false
 externalUrl: "https://play.google.com/store/apps/details?id=dev.astraedus.nudge&hl=en_AU"
 liveUrl: "https://play.google.com/store/apps/details?id=dev.astraedus.nudge&hl=en_AU"
 githubUrl: "https://github.com/astraedus/nudge"
-tagline: "Break the scroll, take back your time."
+tagline: "1,000+ downloads. Free, open source, zero internet permission."
 prints:
   - src: "/images/projects/nudge/print-dashboard.webp"
     alt: "Nudge home screen: screen time, active rules, 30 blocked and 1 walked away"
@@ -22,6 +22,11 @@ prints:
     alt: "Nudge's breathing exercise: Breathe in, with 15 seconds remaining"
     caption: "Breathe first"
     shape: "tall"
+reviews:
+  - quote: "Nudge has changed the way I interact with my phone extremely positively … and it's FOSS. Love it!"
+    date: "Nov 2026"
+  - quote: "this is the best app for adhd. better than one sec"
+    date: "Nov 2026"
 links:
   - label: "Get it on Google Play"
     href: "https://play.google.com/store/apps/details?id=dev.astraedus.nudge&hl=en_AU"

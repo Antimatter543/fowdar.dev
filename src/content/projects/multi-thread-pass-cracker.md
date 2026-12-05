@@ -5,6 +5,7 @@ image: "/images/projects/pass-cracker.png"
 imageAlt: "Terminal view of password cracking program"
 technologies: ["Terminal", "C"]
 hasWriteup: false
+preview: "/images/projects/peek/multi-thread-pass-cracker.webp"
 tier: "other"
 order: 5
 status: "completed"

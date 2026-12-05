@@ -1,6 +1,6 @@
 ---
 title: "Hytale RL – Self-Play Sword-Duel Agents"
-description: "Self-play RL agents that 1v1 with swords, axes, maces, daggers, bows and crossbows inside the real Hytale game server. An early agent beat Hytale's built-in combat AI 128-0, and in the first human playtest the agent beat me 8-4."
+description: "Self-play RL agents that duel with swords, axes, maces, daggers, bows and crossbows inside the real Hytale game server, not a simplified clone. A Java plugin ticks the game about 300x faster than real time, and 793M steps of league self-play were trained on one 4 GB GTX 1650 Super."
 image: "/images/projects/hytale-rl.webp"
 imageAlt: "A grid of sixteen simultaneous Hytale sword duels between self-play agents"
 technologies: ["Python", "PyTorch", "PPO self-play", "Java (Hytale server plugin)", "CUDA"]
@@ -40,6 +40,7 @@ shorts:
   - id: "rkOxV-1AssY"
     title: "My Hytale AI survived on 10% HP"
     poster: "/images/projects/hytale-rl/short-rkOxV-1AssY.webp"
+tagline: "Beat the game's built-in combat AI 128–0. Then beat me 17–0."
 prints:
   - src: "/videos/hytale-rl-loop-poster.webp"
     alt: "Two agents duelling in a 3D replay rebuilt from the game server's trace"

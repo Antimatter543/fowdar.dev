@@ -1,6 +1,6 @@
 ---
 title: "Oddball Worlds"
-description: "Citizen-science searches of public TESS and Gaia DR4 data. 19,802 nearby red dwarfs searched for temperate planets: no new planet, and every known planet in range re-found blind. Also ten neutron-star candidates (none confirmed) written up as a research note on Zenodo, and one new eclipsing binary submitted to the AAVSO Variable Star Index."
+description: "Citizen-science searches of public TESS and Gaia DR4 data. The planet search found no new planet around 19,802 nearby red dwarfs, and re-found every known planet in range blind. The Gaia search turned up ten neutron-star candidates (none confirmed), written up as a research note on Zenodo, plus one new eclipsing binary submitted to the AAVSO Variable Star Index."
 image: "/images/projects/oddball-worlds/print-lhs1140b.webp"
 imageAlt: "Folded TESS light curve showing the transit dip of the known planet LHS 1140 b"
 technologies: ["Python", "NumPy", "Astropy", "lightkurve", "PyTorch", "Kaggle"]
@@ -8,7 +8,7 @@ hasWriteup: false
 externalUrl: "https://antimatter543.github.io/oddball-worlds/"
 liveUrl: "https://antimatter543.github.io/oddball-worlds/"
 githubUrl: "https://github.com/Antimatter543/oddball-worlds"
-tagline: "Citizen-science searches of public sky data."
+tagline: "19,802 stars searched for planets. Ten neutron-star candidates. One research note."
 prints:
   - src: "/images/projects/oddball-worlds/print-lhs1140b.webp"
     alt: "Brightness of the star LHS 1140 over 20 hours, averaged over three transits: a dip of about 0.7 percent as its known planet crosses"

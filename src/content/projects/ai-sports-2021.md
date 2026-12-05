@@ -5,6 +5,7 @@ image: "/images/projects/game.gif"
 imageAlt: "AI Sports gameplay"
 technologies: ["Python", "Docker"]
 hasWriteup: true
+preview: "/images/projects/peek/ai-sports-2021.webp"
 tier: "main"
 order: 12
 status: "completed"

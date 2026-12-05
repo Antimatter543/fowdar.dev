@@ -102,7 +102,7 @@ Feature panel (Nudge / SoulSync / latest post): flat `background: var(--color-su
 
 ## Motion budget
 - Allowed everywhere: `color`, `border-color`, `opacity`, `transform: translateX` on arrows, 0.25-0.4s ease.
-- Prints (global `.print` in `Layout.astro`): a pile may deal in once on first view, and a hovered print may straighten, scale to 1.05 and come to the top. Nothing else about them moves.
+- Prints (global `.print` in `Layout.astro`): a pile may deal in once on first view, and a hovered print may straighten, scale to 1.05 and come to the top. Nothing else about them moves. The compact list's hover preview is the same print, following the cursor.
 - Forbidden outside the hero and the prints: `translateY` lifts, glow `box-shadow`, `scale` on images, gradient sweeps, floating shapes.
 - Respect `prefers-reduced-motion`.
 

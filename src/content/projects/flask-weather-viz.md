@@ -7,6 +7,7 @@ technologies: ["Flask", "SQLite", "HTML", "Python"]
 hasWriteup: false
 externalUrl: "https://antimatter543.github.io/blog/2021-08-07-flask-weather-exchange"
 liveUrl: "https://antimatter543.github.io/blog/2021-08-07-flask-weather-exchange"
+preview: "/images/projects/peek/flask-weather-viz.webp"
 tier: "other"
 order: 6
 status: "completed"
