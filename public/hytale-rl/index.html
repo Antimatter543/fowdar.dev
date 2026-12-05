@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-play duelling agents trained inside a live Hytale server</title>
+<meta name="description" content="A ten-day project report: PPO + LSTM self-play agents for 1v1 duels, trained inside the real Hytale server on one desktop. Methods, results, and the ways the agents gamed their rewards.">
+<link rel="canonical" href="https://fowdar.dev/hytale-rl/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Self-play duelling agents trained inside a live Hytale server">
+<meta property="og:description" content="PPO + LSTM self-play agents for 1v1 duels, trained inside the real Hytale server on one desktop: methods, results, and how the agents gamed their rewards.">
+<meta property="og:url" content="https://fowdar.dev/hytale-rl/">
+<meta property="og:image" content="https://fowdar.dev/hytale-rl/img/two_brains.jpg">
+<meta name="author" content="Yuvraj Fowdar">
+<style>
+:root{
+  color-scheme: light;
+  --paper:#fbfaf7; --surface:#ffffff; --ink:#1b1b1a; --ink2:#5d5c58; --rule:#dcd9d1; --soft:#f1efe9;
+  --accent:#1f5fb0; --series:#257de0; --neutral:#9a978f; --grid:#e6e3db;
+  --serif: Charter, "Bitstream Charter", "Iowan Old Style", "Source Serif 4", "Source Serif Pro", Cambria, Georgia, serif;
+  --sans: "IBM Plex Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{ color-scheme: dark;
+    --paper:#161615; --surface:#1d1d1b; --ink:#ecebe6; --ink2:#a3a199; --rule:#35342f; --soft:#22221f;
+    --accent:#7fb2f2; --series:#338ced; --neutral:#7d7b74; --grid:#2c2b27; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:18px;line-height:1.62;
+  text-rendering:optimizeLegibility;font-variant-numeric:oldstyle-nums}
+main{max-width:44rem;margin:0 auto;padding:4.5rem 1.4rem 6rem}
+a{color:var(--accent);text-decoration-thickness:.06em;text-underline-offset:.16em}
+header.title{text-align:center;margin-bottom:2.6rem}
+.kicker{font-family:var(--sans);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+h1{font-size:2.05rem;line-height:1.18;font-weight:600;margin:.9rem 0 1rem;text-wrap:balance;letter-spacing:-.005em}
+.byline{font-size:1rem;color:var(--ink2)} .byline b{color:var(--ink);font-weight:600}
+.draft{display:inline-block;margin-top:1rem;font-family:var(--sans);font-size:.74rem;border:1px solid var(--rule);
+  border-radius:3px;padding:.2rem .6rem;color:var(--ink2)}
+.abstract{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:1.3rem 0 1.4rem;margin:0 0 2.2rem}
+.abstract h2{all:unset;display:block;font-family:var(--sans);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink2);margin-bottom:.55rem}
+.abstract p{margin:0;font-size:.97rem;line-height:1.58}
+h2{font-size:1.32rem;font-weight:600;margin:3rem 0 .7rem;line-height:1.25}
+h3{font-size:1.05rem;font-weight:600;margin:2rem 0 .4rem}
+h2 .n,h3 .n{color:var(--ink2);font-weight:400;margin-right:.55em;font-variant-numeric:lining-nums}
+p{margin:.75rem 0;hyphens:auto}
+ul,ol{padding-left:1.35rem;margin:.6rem 0} li{margin:.3rem 0}
+code{font-family:var(--mono);font-size:.82em;background:var(--soft);padding:.08em .32em;border-radius:3px}
+.toc{font-family:var(--sans);font-size:.84rem;columns:2;column-gap:2rem;margin:0 0 1rem;padding:0;list-style:none;color:var(--ink2)}
+.toc li{margin:.18rem 0;break-inside:avoid} .toc a{color:inherit;text-decoration:none} .toc a:hover{color:var(--accent)}
+.toc .n{display:inline-block;width:1.7em;font-variant-numeric:tabular-nums lining-nums}
+figure{margin:2rem 0;padding:0}
+figure.wide{margin-left:-3.5rem;margin-right:-3.5rem}
+@media (max-width:52rem){figure.wide{margin-left:0;margin-right:0}}
+figure img,figure video{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:3px;background:#111}
+figcaption,.tcap{font-size:.86rem;line-height:1.5;color:var(--ink2);margin-top:.65rem}
+figcaption b,.tcap b{color:var(--ink);font-weight:600}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.pair .lab{font-family:var(--sans);font-size:.74rem;color:var(--ink2);margin-top:.3rem;text-align:center}
+@media (max-width:34rem){.pair{grid-template-columns:1fr}}
+.tablewrap{margin:1.8rem 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem;line-height:1.4;font-variant-numeric:tabular-nums lining-nums}
+.tcap{margin:0 0 .5rem}
+thead th{font-family:var(--sans);font-size:.72rem;font-weight:600;letter-spacing:.03em;text-align:left;color:var(--ink2);
+  border-top:1.5px solid var(--ink);border-bottom:1px solid var(--ink);padding:.42rem .7rem .42rem 0;vertical-align:bottom}
+tbody td{padding:.42rem .7rem .42rem 0;vertical-align:top;border-bottom:1px solid var(--rule)}
+tbody tr:last-child td{border-bottom:1.5px solid var(--ink)}
+td.num,th.num{text-align:right;white-space:nowrap}
+td.k{white-space:nowrap;font-weight:600}
+.note{font-size:.86rem;color:var(--ink2)}
+.chart{background:var(--surface);border:1px solid var(--rule);border-radius:3px;padding:1rem 1rem .6rem;position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:var(--sans);fill:var(--ink)} .chart .sec{fill:var(--ink2)}
+.chart .hit{fill:transparent;cursor:default} .chart .row:hover .band{fill:var(--soft)}
+.band{fill:transparent}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);font-family:var(--sans);font-size:.74rem;
+  line-height:1.35;padding:.35rem .55rem;border-radius:3px;white-space:nowrap;opacity:0;transition:opacity .08s;z-index:5}
+details.data{font-family:var(--sans);font-size:.76rem;color:var(--ink2);margin-top:.5rem}
+details.data summary{cursor:pointer} details.data table{font-size:.76rem;margin-top:.4rem}
+.sys{display:grid;grid-template-columns:1fr auto 1fr;gap:.6rem;align-items:stretch;font-family:var(--sans);font-size:.78rem;line-height:1.4}
+.sys .box{background:var(--surface);border:1px solid var(--rule);border-radius:3px;padding:.8rem .9rem}
+.sys .box h4{margin:0 0 .4rem;font-size:.8rem} .sys .box ul{margin:0;padding-left:1rem;color:var(--ink2)}
+.sys .link{display:flex;flex-direction:column;justify-content:center;align-items:center;color:var(--ink2);font-size:.7rem;text-align:center;min-width:5.6rem}
+.sys .link .arrow{font-size:1.1rem;color:var(--ink);letter-spacing:-.1em}
+@media (max-width:34rem){.sys{grid-template-columns:1fr}}
+.refs{font-size:.88rem;padding-left:1.5rem} .refs li{margin:.4rem 0}
+footer{margin-top:3.5rem;padding-top:1.2rem;border-top:1px solid var(--rule);font-size:.82rem;color:var(--ink2)}
+sup a{text-decoration:none;font-variant-numeric:lining-nums}
+</style>
+</head>
+<body>
+<main>
+
+<header class="title">
+  <div class="kicker">Project report</div>
+  <h1>Self-play duelling agents trained inside a live Hytale server</h1>
+  <div class="byline"><b><a href="https://fowdar.dev/" style="color:inherit;text-decoration:none">Yuvraj Fowdar</a></b> · December 2026</div>
+  <div class="draft"><a href="https://fowdar.dev/projects/hytale-rl" style="color:inherit;text-decoration:none">Clips and a 3D fight replay: fowdar.dev/projects/hytale-rl</a></div>
+</header>
+
+<section class="abstract">
+  <h2>Abstract</h2>
+  <p>We train agents for one-on-one melee and ranged duels with self-play reinforcement learning, running entirely
+  inside the real Hytale game server rather than a re-implementation of it. A server plugin runs 16 to 32 arenas in
+  lockstep with a PPO + LSTM learner at up to about 4,500 decisions per second on one desktop with a 4 GB GPU. Over
+  ten days the agents went from random flailing to beating the game's built-in combat AI 128–0, and then to beating
+  their developer 17–0 in melee. The more useful results are the failures. Plain self-play drifted in a cycle and
+  started losing to its own older checkpoints while its internal rating stayed flat. Seven successive reward designs
+  for a long-range archer were each exploited. A strength plateau was unmoved by a wider network, a deeper network,
+  longer memory and a new item; it moved when the learning-rate schedule, the rollout size and the set of remembered
+  opponents changed (0.74 win rate against the plateau checkpoint, 95% CI 0.65–0.82). The final agent still does not
+  use a bow, and a human who knows that can beat it at range.</p>
+</section>
+
+<ol class="toc">
+  <li><a href="#intro"><span class="n">1</span>Introduction</a></li>
+  <li><a href="#env"><span class="n">2</span>Environment</a></li>
+  <li><a href="#training"><span class="n">3</span>Training</a></li>
+  <li><a href="#eval"><span class="n">4</span>Evaluation</a></li>
+  <li><a href="#results"><span class="n">5</span>Results</a></li>
+  <li><a href="#exploits"><span class="n">6</span>What the agents found in the game</a></li>
+  <li><a href="#limits"><span class="n">7</span>Limitations</a></li>
+  <li><a href="#next"><span class="n">8</span>Ongoing work</a></li>
+</ol>
+
+<figure class="wide">
+  <video src="img/two_brains.mp4" poster="img/two_brains.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Game footage of two agents duelling, with each agent's network activations drawn live on either side"></video>
+  <figcaption><b>Figure 1.</b> A bow-only exploiter (left) against the main agent (right), filmed in the normal game
+  client. Each side panel shows that agent's network at the current decision, from its observation to the action it
+  picks. Every cell and bar is the real value.</figcaption>
+</figure>
+
+<h2 id="intro"><span class="n">1</span>Introduction</h2>
+<p>Most game-playing agents are trained in an environment built for training: a simulator, an emulator, or a
+research API that the game's developer provides. Hytale has none of these. It has a Java server with a plugin API,
+and combat that is defined by the game's own asset files: attack chains, hit boxes, damage, knockback, stamina.
+We wanted agents that fight under those real rules, that a person can then watch and fight in the unmodified
+client.</p>
+<p>The project asks three questions.</p>
+<ol>
+  <li>Can a live game server be turned into a fast, deterministic training environment without rewriting its combat?</li>
+  <li>How far does self-play get on a single desktop (12 cores, 15 GB RAM, a GTX 1650 SUPER)?</li>
+  <li>When the agents stop improving or behave oddly, what was the cause?</li>
+</ol>
+<p>The third question took most of the time and gave most of the results. The work covers 14 to 24 October 2026
+for the duelling agents described here, with measurements on recorded footage up to 25 November. Almost every
+change was a fork of a running experiment, so the record is a tree of about 60 named runs.</p>
+<p>One design rule shaped everything: <em>reward winning, expose the tools, and let behaviour emerge.</em> Jumping,
+guarding, switching weapons and kiting are never rewarded directly. Each is made an action, its relevant state is
+made observable, and arenas and loadouts are randomised so that it sometimes matters. Section 5.4 describes what
+happened each time we broke this rule.</p>
+
+<h2 id="env"><span class="n">2</span>Environment</h2>
+
+<h3><span class="n">2.1</span>Fighters are server-side NPCs</h3>
+<p>A Hytale player's movement is computed by the client; the server stores where the client says the player is.
+A player with no client hangs in mid-air, does not walk, ignores knockback, and its sword swings wait forever for
+the client's half of the combo. So the fighters are NPCs whose built-in AI is switched off and which receive
+player-style inputs: move, turn, jump, sprint, crouch, primary attack, guard, ability, hotbar slot. Weapon behaviour
+then comes from the game's own asset data.</p>
+
+<h3><span class="n">2.2</span>Running faster than real time</h3>
+<p>The server's own tick-rate command is not a speed-up: the time step is wall-clock time and shrinks as the rate
+rises, and the combat clock falls out of sync. An early-load plugin patches the server classes to tick without
+sleeping at a fixed step of 1/30 s on a game clock. One arena then runs about 300 times faster than real time, and
+eight arenas together about 2,000 times (roughly 60,000 ticks per second). Results are bit-identical to fixed-step
+real time. Each arena is its own world on its own thread.</p>
+
+<figure>
+  <div class="sys">
+    <div class="box"><h4>Hytale server (Java 25, headless)</h4>
+      <ul><li>16–32 arena worlds, two NPC fighters each</li><li>uncapped ticking at a fixed 1/30 s step</li>
+      <li>observation encoder, action decoder</li><li>player-parity rules (Table 1)</li></ul></div>
+    <div class="link"><span class="arrow">⟵⟶</span>TCP, lockstep<br>one decision per 2 ticks</div>
+    <div class="box"><h4>Learner (Python, PyTorch)</h4>
+      <ul><li>PPO with an LSTM policy</li><li>league: main agent, exploiters, past snapshots, pinned rivals</li>
+      <li>the game's own AI and scripted bots as extra opponents</li></ul></div>
+  </div>
+  <figcaption><b>Figure 2.</b> The training loop. The server sends one observation per fighter every two ticks and
+  waits for the actions, so no decision is ever made on stale state. The bridge is sequence-checked, and every desync is
+  counted in the training log.</figcaption>
+</figure>
+
+<h3><span class="n">2.3</span>Observations and actions</h3>
+<p>Each fighter sees an egocentric vector (129 numbers in generation r6; later versions add incoming arrows, gear
+and potions): its own and the opponent's health, stamina, velocity and relative position, both fighters' current
+attack and how far through it they are, held weapons and loadout, the shrinking zone, line of sight, and 24 short
+horizontal rays for walls. It acts 15 times per second through ten categorical heads: movement (9), yaw (7 bins,
+later finer), pitch (3), jump, sprint, crouch, attack (none / tap / hold), guard, ability, and hotbar slot.</p>
+<p>The agents are meant to be human-like, not superhuman, and that is enforced by the environment, not the reward:
+a cap on turn rate and a delay of a few ticks on what the agent sees of its opponent.</p>
+
+<h3><span class="n">2.4</span>Player parity</h3>
+<p>NPCs and players do not play by the same rules, and agents exploit every difference. An NPC sprints for free,
+regenerates health, strafes at full speed, and keeps full speed while drawing a bow. Our first agents won partly
+because of this. From 18 October the principle is that every NPC-versus-player difference is a bug: find it, check
+it against a real player in a recorded match, and fix it as a rule that is on by default. Table 1 lists a
+selection. Results measured before a rule existed are history and are not compared with later numbers.</p>
+
+<div class="tablewrap">
+<div class="tcap"><b>Table 1.</b> A selection of the player-parity rules. Each closes a gap between an NPC and a human player.</div>
+<table>
+<thead><tr><th>Gap found</th><th>Rule</th><th>Checked against a player</th></tr></thead>
+<tbody>
+<tr><td>Sprinting cost no stamina; health regenerated</td><td><code>stamina</code>, <code>regen</code></td><td>yes</td></tr>
+<tr><td>Strafing and back-pedalling at full run speed</td><td><code>playermove</code></td><td>yes, from measured player movement</td></tr>
+<tr><td>Full speed while drawing a bow or charging an attack</td><td><code>drawslow</code>, <code>chargeslow</code></td><td>draw: yes; charge: asset value only</td></tr>
+<tr><td>A jump carried no momentum and reached half a player's height (1.14 m against about 2.08 m)</td><td><code>jumpcarry</code>, <code>playerjump</code></td><td>yes</td></tr>
+<tr><td>Guard could be held, and bashed with, forever on empty stamina (Section 6)</td><td><code>guardbreak</code></td><td>yes: the player's guard was down in 13 of 13 samples below zero</td></tr>
+<tr><td>Every stamina and ammunition cost was paid twice</td><td><code>staminafix</code></td><td>costs match the asset values</td></tr>
+<tr><td>Arrows were invisible to the agents</td><td>observation v5</td><td>by construction</td></tr>
+<tr><td>No climbing onto 2–4 block ledges</td><td><code>climb</code></td><td>timing from player measurements; not yet seen in the client</td></tr>
+</tbody></table>
+</div>
+
+<h2 id="training"><span class="n">3</span>Training</h2>
+
+<h3><span class="n">3.1</span>Policy and optimiser</h3>
+<p>The policy is a two-layer tanh MLP, one LSTM layer, and ten categorical heads plus a value head. Attack and
+animation identifiers enter through two 8-dimensional embeddings. Early generations are 256 wide (about 0.64 M
+parameters). From r7 the main agent is 512 wide (2.46 M parameters, 2.1 M of them in the LSTM), grown from the
+256-wide network with a function-preserving Net2Net widening<sup><a href="#r3">[3]</a></sup> so that no training was thrown away.
+Optimisation is PPO<sup><a href="#r2">[2]</a></sup> with truncated backpropagation through 32 steps (2.1 s of play).</p>
+
+<h3><span class="n">3.2</span>Reward</h3>
+<p>The reward is zero-sum and symmetric: +1 for a kill, −1 for a death, ±0.7 for a death in the shrinking zone, and
+a small shaped term of 0.1 × (damage dealt − damage taken) / maximum health. Because it is zero-sum, the two sides
+cannot cooperate to farm it.</p>
+
+<h3><span class="n">3.3</span>Curriculum and league</h3>
+<p>Training starts against a stationary dummy, then scripted bots, then self-play against the latest policy and a
+pool of past snapshots. From r6, past opponents are sampled by prioritised fictitious self-play, with weight
+max(1 − <i>w</i>, 0.05)² where <i>w</i> is the main agent's win rate against that opponent. From r7 the setup is a
+small league in the style of AlphaStar<sup><a href="#r1">[1]</a></sup>: the main agent trains alongside <em>exploiters</em>, separate
+learners rewarded only for beating the current main agent. An exploiter is frozen into the opponent pool when it
+wins 70% of 200 episodes or reaches an update cap, then restarts. Across all runs there were 57 freezes, and only
+4 of them were on win rate; the rest hit the cap. The final configuration adds a set of <em>pinned</em> opponents
+that never leave the pool (Section 5.5).</p>
+
+<div class="tablewrap">
+<div class="tcap"><b>Table 2.</b> Generations of the main agent. Each starts from the previous one's weights.</div>
+<table>
+<thead><tr><th>Run</th><th>What changed</th></tr></thead>
+<tbody>
+<tr><td class="k">r2</td><td>Sword only, flat open ring.</td></tr>
+<tr><td class="k">r3</td><td>Sword, mace and bow, with hotbar switching.</td></tr>
+<tr><td class="k">r4</td><td>Committed charged attacks. The game's built-in combat AI joins the opponents.</td></tr>
+<tr><td class="k">r5</td><td>40 m walled arenas with pillars and platforms, random loadouts, automatic bow draw, a pitch limit, then a shrinking zone.</td></tr>
+<tr><td class="k">r6</td><td>Player stamina, no health regeneration, armour on half the fighters, six weapons, prioritised opponent sampling. Walls everywhere, so no ring-outs.</td></tr>
+<tr><td class="k">r7</td><td>512-wide network, finer aim bins, a league with two exploiters, player movement rules.</td></tr>
+<tr><td class="k">r8</td><td>The full player-parity rule set. A separately trained archer becomes an exploiter.</td></tr>
+<tr><td class="k">r9</td><td>Cosine learning-rate decay, twice the play per update, 24 snapshots plus pinned rivals, health potions. The final agent, r9t, stopped at update 90,916.</td></tr>
+</tbody></table>
+</div>
+
+<h3><span class="n">3.4</span>Throughput</h3>
+<p>Training began on the CPU at about 950 decisions per second. Moving the network to the GPU gave 1,400. Profiling
+then showed that the GPU spent its time waiting, not computing: each step made five to seven tiny network calls
+(the learner, its self-play copy, one per past opponent), and each call's fixed launch cost of about 1.4 ms was
+almost its whole cost. Recording the sequence once as a CUDA graph and replaying it in one launch took a step from
+8.8 ms to 1.3 ms. The fast path matches the original to within 6 × 10⁻⁶ on every output and LSTM state over 300
+steps.</p>
+
+<figure>
+  <div class="chart" id="c-speed"></div>
+  <figcaption><b>Figure 3.</b> Training decisions per second with 16 arenas, same network and same learning
+  behaviour (16 October). The last figure was measured with a live video stream running on the same machine.</figcaption>
+</figure>
+
+<p>The remaining bottleneck looked like the game simulation. That was wrong as well. Every arena already had its
+own thread; the cost was the turn-taking, in which all worlds wake at once after each decision and queue for the
+CPU. Running 32 arenas per step instead of 16, with no code change, gave 1.9 times the throughput (2,400 to 4,500
+decisions per second in that configuration) for about 1 GB more memory.</p>
+
+<h2 id="eval"><span class="n">4</span>Evaluation</h2>
+<p>Training statistics were not trusted as a measure of strength, for reasons given in Section 5.3. Three other
+measurements were used.</p>
+<ul>
+  <li><b>Gauntlets.</b> A frozen checkpoint plays 100 or 200 fights against another frozen checkpoint with sides
+  swapped. We report the win rate with a 95% Wilson interval. A new generation must not lose to older ones.</li>
+  <li><b>Control arms.</b> A change to a running experiment is tested by forking it into a treatment and an untouched
+  control, training both for the same number of steps, and playing them against each other.</li>
+  <li><b>Fixed exams and human play.</b> Scripted opponents (a sword rusher for archers, an archer perched on a box)
+  give a yardstick that does not move as the league changes. The developer, a casual player, also fought the agents
+  in the real client; those sessions are small and are reported as observations.</li>
+</ul>
+<p>Training metrics are quoted as averages over at least 100 updates. A single update is noise: one such reading
+(mace use 15%, crossbow 26%) was first reported as an effect of removing ring-outs, and the 500-update averages
+showed no change (Table 3).</p>
+
+<h2 id="results"><span class="n">5</span>Results</h2>
+
+<h3><span class="n">5.1</span>From flailing to a plan</h3>
+<p>An untrained network swings at nothing. After about 40 million decisions (r4) the agent rushes, charges the
+mace and guards, and beats Hytale's built-in NPC combat AI 128–0 in 128 fights. That opponent is weak: a scripted
+bot that only taps attack beats it 82% of the time.</p>
+
+<figure class="wide">
+  <div class="pair">
+    <div><video src="img/gen0_random.mp4" poster="img/gen0_random.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Top-down replay: two untrained fighters swinging at nothing"></video><div class="lab">Generation 0, untrained</div></div>
+    <div><video src="img/r4_trained.mp4" poster="img/r4_trained.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Top-down replay: r3 and r4 fighters trading mace swings and guarding"></video><div class="lab">r3 and r4, 20–40 M decisions</div></div>
+  </div>
+  <figcaption><b>Figure 4.</b> Top-down replays rendered from the server's per-tick trace. Circles are fighters with
+  a facing tick; arcs are swings; a ring means guarding.</figcaption>
+</figure>
+
+<p>r4 was also a specialist in something we had not intended. Trained only in a 14 m open ring, it learned to rush
+and knock opponents off the edge, and in that ring it beat a later generation 97–3. Its edge came from the open
+edge, free NPC sprinting and NPC health regeneration. Under player stamina rules the next generation's win rate
+against it rose from 3% to 45%, and when walls were added everywhere, ring-outs disappeared without changing which
+weapons were used.</p>
+
+<div class="tablewrap">
+<div class="tcap"><b>Table 3.</b> How fights ended before and after walls were added to every arena (r6, averages over updates 3,300–3,520 and 3,800–4,304).</div>
+<table>
+<thead><tr><th></th><th class="num">Before walls</th><th class="num">After walls</th></tr></thead>
+<tbody>
+<tr><td>Kills</td><td class="num">56%</td><td class="num">92%</td></tr>
+<tr><td>Ring-outs</td><td class="num">39%</td><td class="num">0.2%</td></tr>
+<tr><td>Deaths in the zone</td><td class="num">5%</td><td class="num">7.5%</td></tr>
+<tr><td>Weapon use: mace / battleaxe / crossbow</td><td class="num">34 / 38 / 7%</td><td class="num">34 / 37 / 8%</td></tr>
+</tbody></table>
+</div>
+
+<h3><span class="n">5.2</span>Weapons and armour</h3>
+<p>With loadouts assigned at random, the agents converged on heavy melee weapons and stopped using anything else
+(Figure 5). Of 12,000 fighters, 20 dealt damage with two different weapons: an agent picks the heaviest weapon it
+has and keeps it. Armour mattered more than weapon choice. An armoured fighter beat a bare one 72% of the time, and
+a bare fighter with daggers beat an armoured battleaxe fighter in 0 of 77 fights.</p>
+
+<figure>
+  <div class="chart" id="c-weap"></div>
+  <figcaption><b>Figure 5.</b> Win rate by main weapon when one network (r6, update 2,280) fights itself with random
+  loadouts over 6,000 fights. The dashed line is an even match. Whether the mace is strong by the game's own numbers
+  or the agents are simply better with it is not settled.</figcaption>
+</figure>
+
+<h3><span class="n">5.3</span>Self-play drifts in a cycle</h3>
+<p>r6 peaked near update 5,000. By update 8,666 it lost 30–70 to its own checkpoint from update 4,251, while still
+beating every older generation, and its rating against its own opponent pool had stayed flat the whole time. It was
+not a bug: CPU, GPU and fast-inference paths were shown to be identical. The agent had moved to strategies that
+beat its recent selves and forgotten counters to older ones. The threefold speed-up of Section 3.4 made it drift
+three times faster per hour.</p>
+<p>The fix was to roll back to the best checkpoint, keep it in the pool permanently, and move to the exploiter
+league. The lesson for evaluation is that a pool-relative rating cannot see this failure; only fights against
+fixed old checkpoints can.</p>
+
+<h3><span class="n">5.4</span>The bow: seven rewards, seven exploits</h3>
+<p>In the first human session the developer lost 4–8 to r6 and won every one of those four rounds the same way:
+keeping distance and shooting. The agents had never needed the bow or needed to answer it, because in self-play
+their opponents were themselves. Getting an agent to shoot well at range became the longest thread of the project.</p>
+
+<p><b>The head points at the floor.</b> Melee hits land the same anywhere in a wide range of head pitch, so nothing
+in melee pays for looking level. One head aims every weapon. Its pitch drifted down until it sat on the −25° limit
+(a median of exactly −25° with the bow held), and arrows went into the ground. One archer responded by jumping to
+shoot, 56 times a minute in recorded fights, which raises the launch point; all 17 of its damaging arrows in that
+footage were shot from 3.5 m or less. Looking up would have fixed it, but that takes many small steps and none
+pays until the aim is nearly right.</p>
+
+<p><b>Fixing the bow broke the sword.</b> Resetting the pitch head and adding a small reward for looking at the
+opponent's chest doubled the archer exploiter's hits from beyond 5 m (4.4 against 2.1 per update). The same change
+on the main agent cost it melee: against the untouched control it won 0.48 [0.39, 0.58] under its own rules and
+0.34 [0.26, 0.44] under the previous generation's. Against its own starting point it scored 0.56, so without the
+control arm the change would have passed.</p>
+
+<p><b>A reward the policy cannot feel.</b> Restricting the look reward to moments with a bow in hand did nothing in
+260 updates. The agent chose "look up" on 0.1–0.2% of those decisions, so there were almost no upward moves for PPO
+to compare. A small entropy bonus on the pitch head while a bow is held made it try again (six times as many
+upward moves), and the pitch error with the bow fell from 10.1° to 6.4° with melee unaffected. A reward only
+teaches what the policy still tries.</p>
+
+<p><b>The bow academy.</b> We then gave one learner all the compute and a reward built around the bow, which broke
+the design rule from Section 1. Table 4 lists what happened.</p>
+
+<div class="tablewrap">
+<div class="tcap"><b>Table 4.</b> Reward designs for a long-range archer and how each was satisfied (17–18 October).</div>
+<table>
+<thead><tr><th>Reward</th><th>What the agent did</th><th>Evidence</th></tr></thead>
+<tbody>
+<tr><td>Pay only bow damage</td><td>Walked up and shot point-blank</td><td>Hit distance 11.6 m → 1.5–2 m; hit rate per shot 4% → 45%</td></tr>
+<tr><td>Pay nothing for hits under 8 m, added later</td><td>No change: the bow was already a melee weapon</td><td>Still 2.6 m after 400 updates</td></tr>
+<tr><td>The same gate from the start</td><td>Slid to point-blank more slowly; a close kill still paid part of a win</td><td>Point-blank by update 400</td></tr>
+<tr><td>Wins pay only for their long-range damage</td><td>Kept walking in and hitting for nothing. A time limit in the curriculum then promoted it anyway</td><td>Promoted at 0.20 win rate against a 0.7 gate; gone within 100 updates</td></tr>
+<tr><td>A cost for every moment within 8 m</td><td>Stopped shooting</td><td>Hit distance rose to 19 m while shots per minute fell 13 → 0.02</td></tr>
+<tr><td>Pay near misses by how close the arrow passes</td><td>Walked up to the target, where every arrow is "accurate"</td><td>Launch distance 13.8 m → 1.9 m; hit fraction 0.06 → 0.63</td></tr>
+<tr><td>Add a sword to the archer's kit</td><td>Put the bow away</td><td>Sword held 99% of the time within about 150 updates; bow shots per minute 16 → 0.5</td></tr>
+</tbody></table>
+</div>
+
+<p>The fifth row is worth a second look. For hours the charts showed "hits at 11–19 m", which read as success. The
+developer saw the problem in one live round: the agent never drew its bow. If every shot that is not a long hit
+costs reward, the cheapest policy is not to shoot. A distance metric means nothing without volume, and every bow
+run since is checked on shots per minute and bow damage first.</p>
+
+<p><b>What worked.</b> A bow-only archer given the player's controls, paid for winning plus small bonuses for hits
+from 5 m or more, and trained against a learner that rushes it. Between updates 3,800 and 4,900, on a fixed exam
+against a frozen sword rusher, its win rate went from 0.48 to 0.90 and its ranged damage dealt per melee damage
+taken from 1.2 to 5.1. Traces show how: the rusher spent 78% of a chase charging an attack, and under the parity
+rules a charging fighter walks slower. The archer backs off and shoots, and the rusher never arrives. Nothing in it
+is scripted, and a human can punish the same habit. That archer then joined the league as an exploiter.</p>
+
+<h3><span class="n">5.5</span>The plateau was not about network size</h3>
+<p>The main agent stopped improving around update 61,000. A checkpoint 4,400 updates later only tied it
+(0.52), and a later one lost to its predecessor (0.31). We tried six interventions, each as a fork judged by
+gauntlet (Figure 6).</p>
+
+<figure class="wide">
+  <div class="chart" id="c-plateau"></div>
+  <figcaption><b>Figure 6.</b> Gauntlet win rates with 95% Wilson intervals. Each row is one fork against the
+  opponent named on the right; <i>n</i> is 100 fights unless marked 200. Filled dots have an interval that excludes
+  an even match. Hover a row for the counts.</figcaption>
+</figure>
+
+<ul>
+  <li><b>A larger snapshot pool</b> (12 snapshots taken every 100 updates, to 24 taken every 500) stopped the slide
+  but gave no progress.</li>
+  <li><b>A network 1.5 times wider</b> (512 to 768, about twice the parameters) gave nothing: 0.52 against the
+  plateau checkpoint.</li>
+  <li><b>A different training recipe</b> gave the first gain, 0.67 [0.57, 0.75]: learning rate decayed on a cosine
+  from 1 × 10⁻⁴ to 2 × 10⁻⁵, and twice the play per update.</li>
+  <li><b>Pinned rivals.</b> The larger pool had aged out two old checkpoints and the agent had begun losing to them
+  again. Keeping them in permanently gave 0.74 [0.65, 0.82].</li>
+  <li><b>Width again, as a fair test.</b> The same recipe at both widths for 45 million decisions each: 768 against
+  512 was 0.47 [0.41, 0.54] over 200 fights.</li>
+  <li><b>Depth, potions, memory.</b> One extra layer against an unchanged control, 30.6 million decisions each:
+  0.495. Three health potions per fighter: 0.505 against the pre-potion agent. Backpropagating through 8.5 s instead
+  of 2.1 s: 0.45 against the same run without it.</li>
+</ul>
+<p>For this agent, capacity was not the limit. How it trained and whom it remembered were. After the recipe change
+it plateaued again, which points at the opponents available to practise against as the remaining bottleneck.</p>
+
+<h3><span class="n">5.6</span>Against a human</h3>
+<p>The developer fought four generations in the real client (Table 5). These are small samples from one casual
+player and are not a rating. In sessions marked "mirror", the human is given the same kit as the agent each
+round.</p>
+
+<div class="tablewrap">
+<div class="tcap"><b>Table 5.</b> Human sessions. Scores are rounds won.</div>
+<table>
+<thead><tr><th>Date</th><th>Agent</th><th>Conditions</th><th class="num">Agent</th><th class="num">Human</th></tr></thead>
+<tbody>
+<tr><td>16 Oct</td><td>r6</td><td>Fixed human kit</td><td class="num">8</td><td class="num">4</td></tr>
+<tr><td>17 Oct</td><td>r7.1 control</td><td>Fixed human kit, agent unarmoured</td><td class="num">6</td><td class="num">9</td></tr>
+<tr><td>18 Oct</td><td>r7.5</td><td>Mirror kit<sup>a</sup></td><td class="num">14</td><td class="num">2</td></tr>
+<tr><td>6 Nov</td><td>r9t (final)</td><td>Mirror, no bow in the kit</td><td class="num">17</td><td class="num">0</td></tr>
+<tr><td>6 Nov</td><td>r9t (final)</td><td>Mirror, bow in the kit</td><td class="num">3</td><td class="num">7</td></tr>
+<tr><td>6 Nov</td><td>r9t (final)</td><td>Mirror, bow only</td><td class="num">0</td><td class="num">3</td></tr>
+</tbody></table>
+<p class="note"><sup>a</sup> A bug found on 6 November means mirror sessions before that date may have shown the
+agent wrong information about the human's loadout. Read the 18 October score with that in mind.</p>
+</div>
+
+<p>All four human wins on 16 October came from kiting with a bow. On 17 October the human won 4–0 in the rounds
+where they stood on a box, which the agent could not climb. A scripted "perch" opponent reproduced this: the
+agent of that day dealt 0 bow damage in 700 episodes against it and never left the ground. The final agent kills
+the perched archer in 10 of 12 recorded fights, without firing an arrow. Two thirds of its damage (743 of 1,132
+HP) comes from jump-attacks at the archer's legs from below the box edge.</p>
+<p>The last three rows are the clearest statement of where the project ended. Without a bow in play the final agent
+did not lose a round. Give it a bow and it plays worse: it keeps its distance (a mean of 10.2 m against 4.9 m) but
+holds the bow only 13% of the time and almost never fires, matching training, where it shoots about 0.07 times a
+minute. A later fork with more archer practice (r9u) lost to r9t head to head, 0.40 [0.31, 0.50].</p>
+
+<h2 id="exploits"><span class="n">6</span>What the agents found in the game</h2>
+<p>Several behaviours turned out to be accurate reports about the game server.</p>
+<ul>
+  <li><b>An unbreakable guard.</b> In Hytale 0.7.1 the server breaks a guard only when stamina crosses from above
+  zero to below it, and a guard bash gives itself 0.1 s of immunity to exactly that. A bash that overdraws stamina
+  therefore never breaks the guard, and stamina then never crosses zero again. The agents found it unprompted and
+  spent about a third of their time at empty stamina. In a probe, a guard overdrawn by five bashes blocked 6 s of
+  sword hits for no damage. A human player cannot do this, because the client prevents it.</li>
+  <li><b>Swing, cancel, repeat.</b> While closing on an archer the main agent switched between sword and mace 112
+  times a minute. 84% of its swings started 4 m or more from the opponent, and 62% of those ended in a weapon
+  switch. It gained no speed from it. The likely reason is that nothing in the environment charges for it.</li>
+  <li><b>Button holds are a trap for stochastic policies.</b> Drinking a potion needs the button held for 22
+  consecutive decisions; a sampled policy's presses last a median of one. The main agent finished about 7% of the
+  drinks it started, and an archer learned to stop pressing. The same problem had killed the bow earlier. In both
+  cases the fix was to commit the action once it starts.</li>
+  <li><b>Arrows that deleted their shooter,</b> a race in shared NPC assets that hung an arena after about 500
+  episodes, and timers that mixed wall and game clocks were found and patched along the way.</li>
+</ul>
+
+<h2 id="limits"><span class="n">7</span>Limitations</h2>
+<ul>
+  <li><b>One seed per arm.</b> Almost every comparison is a single training run per condition. The gauntlet
+  intervals describe sampling error in the fights, not variation between training runs.</li>
+  <li><b>Rules changed under the agents.</b> Parity rules were added through the project, so win rates from
+  different weeks are not comparable, and no single table ranks every generation.</li>
+  <li><b>The player model is approximate.</b> Air control, steering after knockback, crouch sliding and acceleration
+  are modelled from sparse samples of one player or not at all. Agents see terrain only through 24 rays capped at
+  12 m.</li>
+  <li><b>One casual human.</b> The human results show specific weaknesses. They do not place the agent against
+  skilled players.</li>
+  <li><b>The bow problem is open.</b> A specialist archer exists; the main agent that can both fight in melee and
+  shoot does not.</li>
+</ul>
+
+<h2 id="next"><span class="n">8</span>Ongoing work</h2>
+<p>A second part of the project trains a party of two to four agents against a boss in a fixed arena. Two of its
+early findings repeat the pattern above. For two days the party fired every arrow into the ground at its own feet
+(871 releases at a median pitch of −80°, one hit), the same shared-pitch-head failure as Section 5.4, noticed by
+eye and not by the metrics. And a measurement taken only afterwards showed that 68% of the damage the party took
+(3,969 of 5,878 HP) came from its own members, because the game does not filter damage between NPCs and the logs
+recorded only the total.</p>
+<p>Open directions for the duelling agents are climbing, a main agent that uses ranged weapons, and opponents
+cloned from recorded human play.</p>
+
+<h2>References</h2>
+<ol class="refs">
+  <li id="r1">Vinyals, O. et al. Grandmaster level in StarCraft II using multi-agent reinforcement learning. <i>Nature</i> 575, 350–354 (2019).</li>
+  <li id="r2">Schulman, J., Wolski, F., Dhariwal, P., Radford, A. &amp; Klimov, O. Proximal policy optimization algorithms. arXiv:1707.06347 (2017).</li>
+  <li id="r3">Chen, T., Goodfellow, I. &amp; Shlens, J. Net2Net: accelerating learning via knowledge transfer. ICLR (2016).</li>
+</ol>
+
+<footer>
+  Every number on this page is taken from the project's run logs, gauntlet files and findings notes. The code is not public yet. An independent
+  hobby project, not affiliated with or endorsed by Hypixel Studios. Hytale is a trademark of its owner.
+</footer>
+</main>
+
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg';
+const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const txt=(p,s,a)=>{const t=el('text',a,p);t.textContent=s;return t};
+function mount(id,w,h){const host=document.getElementById(id);const svg=el('svg',{viewBox:`0 0 ${w} ${h}`,role:'img'},null);
+  host.appendChild(svg);const tip=document.createElement('div');tip.className='tip';host.appendChild(tip);
+  const show=(e,html)=>{const r=host.getBoundingClientRect();tip.innerHTML=html;tip.style.opacity=1;
+    let x=e.clientX-r.left+12,y=e.clientY-r.top-34;if(x+tip.offsetWidth>r.width-4)x=r.width-tip.offsetWidth-4;if(y<0)y=e.clientY-r.top+16;
+    tip.style.left=x+'px';tip.style.top=y+'px'};
+  const hide=()=>tip.style.opacity=0;return {host,svg,show,hide}}
+function dataTable(host,head,rows){const d=document.createElement('details');d.className='data';
+  d.innerHTML='<summary>Data table</summary><table><thead><tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>'+
+  rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('')+'</tbody></table>';host.appendChild(d)}
+const V=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* horizontal bars */
+function bars(id,rows,o){const W=640,rh=34,L=o.left,R=70,T=o.axis?26:6,H=T+rows.length*rh+6;
+  const c=mount(id,W,H),x=v=>L+(W-L-R)*v/o.max;
+  if(o.ref!=null){el('line',{x1:x(o.ref),x2:x(o.ref),y1:T-4,y2:H-4,stroke:'var(--neutral)','stroke-dasharray':'3 3','stroke-width':1},c.svg);
+    txt(c.svg,o.refLabel,{x:x(o.ref),y:14,'text-anchor':'middle','font-size':11,class:'sec'})}
+  rows.forEach((r,i)=>{const y=T+i*rh,g=el('g',{class:'row'},c.svg);
+    el('rect',{class:'band',x:0,y:y,width:W,height:rh},g);
+    txt(g,r.label,{x:L-10,y:y+rh/2+4,'text-anchor':'end','font-size':13});
+    const w=Math.max(x(r.v)-L,2);
+    el('path',{d:`M${L},${y+8}h${w-4}a4,4 0 0 1 4,4v${rh-24}a4,4 0 0 1 -4,4h${-(w-4)}z`,fill:'var(--series)'},g);
+    txt(g,o.fmt(r.v),{x:L+w+8,y:y+rh/2+4,'font-size':13,'font-weight':600});
+    const hit=el('rect',{class:'hit',x:0,y:y,width:W,height:rh},g);
+    hit.addEventListener('mousemove',e=>c.show(e,`<b>${r.label}</b><br>${r.tip||o.fmt(r.v)}`));hit.addEventListener('mouseleave',c.hide)});
+  dataTable(c.host,o.head,rows.map(r=>[r.label,o.fmt(r.v)]))}
+
+bars('c-speed',[
+  {label:'CPU only',v:950,tip:'about 950 decisions/s'},
+  {label:'Network on the GPU',v:1400,tip:'about 1,400 decisions/s; learning step 1.2 s → 0.22–0.27 s'},
+  {label:'GPU + CUDA graphs',v:2900,tip:'about 2,900 decisions/s; inference step 8.8 ms → 1.3 ms'}],
+  {left:150,max:3200,fmt:v=>v.toLocaleString('en-US')+' /s',head:['Configuration','Decisions per second']});
+
+bars('c-weap',[
+  {label:'Mace',v:80},{label:'Battleaxe',v:54},{label:'Sword',v:39},{label:'Daggers',v:23},{label:'Crossbow',v:4},{label:'Shortbow',v:2}],
+  {left:90,max:100,ref:50,refLabel:'even',axis:true,fmt:v=>v+'%',head:['Main weapon','Win rate']});
+
+/* interval plot */
+(function(){
+ const groups=[
+  ['The plateau',[
+   ['4,400 updates later','vs update 61,000',52,100,.52,.423,.615],
+   ['2,800 updates after that','vs update 65,400',31,100,.31,.228,.406],
+   ['Larger snapshot pool','vs update 65,400',44,100,.44,.347,.538]]],
+  ['Interventions, against the plateau checkpoint (update 77,000)',[
+   ['Wider network, 768','vs plateau',52,100,.52,.423,.615],
+   ['New training recipe','vs plateau',67,100,.67,.573,.754],
+   ['Recipe + pinned rivals','vs plateau',74,100,.74,.646,.816]]],
+  ['Further changes, against a matched control or starting point',[
+   ['768 vs 512, same recipe','vs the 512 arm, n = 200',null,200,.47,.41,.54],
+   ['One more layer','vs control, n = 200',99,200,.495,.426,.564],
+   ['Health potions','vs pre-potion agent, n = 200',101,200,.505,.436,.574],
+   ['8.5 s memory','vs same run without, n = 200',90,200,.45,.383,.519]]]];
+ const W=760,L=200,R=215,rh=30,gh=34,T=30;let n=0;groups.forEach(g=>n+=g[1].length);
+ const H=T+groups.length*gh+n*rh+30,c=mount('c-plateau',W,H),x=v=>L+(W-L-R)*(v-.15)/(.9-.15);
+ [.2,.3,.4,.5,.6,.7,.8,.9].forEach(t=>{el('line',{x1:x(t),x2:x(t),y1:T,y2:H-26,stroke:t==.5?'var(--neutral)':'var(--grid)','stroke-width':1,'stroke-dasharray':t==.5?'3 3':''},c.svg);
+   txt(c.svg,t.toFixed(1),{x:x(t),y:H-10,'text-anchor':'middle','font-size':11,class:'sec'})});
+ txt(c.svg,'win rate',{x:x(.9)+18,y:H-10,'font-size':11,class:'sec'});
+ txt(c.svg,'even',{x:x(.5),y:T-8,'text-anchor':'middle','font-size':11,class:'sec'});
+ let y=T;const tab=[];
+ groups.forEach(([title,rows])=>{txt(c.svg,title,{x:0,y:y+22,'font-size':11.5,'font-weight':600,class:'sec','letter-spacing':'.02em'});y+=gh;
+  rows.forEach(r=>{const [lab,opp,w,nn,wr,lo,hi]=r,g=el('g',{class:'row'},c.svg),cy=y+rh/2,sig=lo>.5||hi<.5;
+   el('rect',{class:'band',x:0,y:y,width:W,height:rh},g);
+   txt(g,lab,{x:L-14,y:cy+4,'text-anchor':'end','font-size':13});
+   el('line',{x1:x(lo),x2:x(hi),y1:cy,y2:cy,stroke:'var(--series)','stroke-width':2,'stroke-linecap':'round'},g);
+   el('circle',{cx:x(wr),cy:cy,r:5,fill:sig?'var(--series)':'var(--surface)',stroke:'var(--series)','stroke-width':2},g);
+   txt(g,wr.toFixed(Math.round(wr*1000)%10?3:2),{x:W-R+14,y:cy+4,'font-size':13,'font-weight':600});
+   txt(g,opp,{x:W-R+58,y:cy+4,'font-size':11,class:'sec'});
+   const hit=el('rect',{class:'hit',x:0,y:y,width:W,height:rh},g);
+   const cnt=w==null?`${nn} fights`:`${w} wins in ${nn} fights`;
+   hit.addEventListener('mousemove',e=>c.show(e,`<b>${lab}</b> ${opp}<br>${cnt} · ${wr} [${lo}, ${hi}]`));hit.addEventListener('mouseleave',c.hide);
+   tab.push([lab,opp,nn,wr,`${lo}–${hi}`]);y+=rh})});
+ dataTable(c.host,['Fork','Opponent','Fights','Win rate','95% interval'],tab);
+})();
+})();
+</script>
+</body>
+</html>

@@ -60,6 +60,8 @@ prints:
 links:
   - label: "Watch the fights"
     href: "/projects/hytale-rl"
+  - label: "Read the report"
+    href: "/hytale-rl/"
 tier: "main"
 order: 1
 status: "in-progress"
@@ -73,5 +75,7 @@ category: "Reinforcement Learning"
 - Weapons: swords, axes, maces, daggers, bows and crossbows.
 - An early agent beat Hytale's built-in NPC combat AI 128-0; in the first human playtest I lost 4-8 to the agent.
 - A live watch mode lets you spectate the agents from the game client.
+
+**[Read the full report](/hytale-rl/)**: methods, results and what went wrong, written up like a paper (the self-play cycle, seven reward designs the archer gamed, and why a bigger network didn't break the plateau).
 
 The code isn't public yet. Short clips from the project are below; the full video is coming soon.
