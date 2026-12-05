@@ -8,7 +8,7 @@ hasWriteup: false
 externalUrl: "https://antimatter543.github.io/Dataplanet/"
 liveUrl: "https://antimatter543.github.io/Dataplanet/"
 tier: "main"
-order: 7
+order: 9
 status: "completed"
 startDate: "2022-08-26"
 category: "Data Visualization"

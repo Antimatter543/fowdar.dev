@@ -260,6 +260,40 @@ const isDefaultImage = image === '/og-image.png';
 		margin: 0;
 	}
 
+	/* ---- Print: a polaroid-style photo (hero photos, project spreads). See DESIGN.md. ----
+	   Placement, rotation (--r) and any animation belong to whoever uses it. */
+	.print {
+		--r: 0deg;
+		margin: 0;
+		padding: 9px 9px 0;
+		background: #fbf8f2;
+		border-radius: 2px;
+		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 14px 30px -10px rgba(0, 0, 0, 0.55);
+		transform: rotate(var(--r));
+	}
+
+	.print img,
+	.print video {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-radius: 1px;
+	}
+
+	.print figcaption {
+		padding: 0.5rem 0.1rem 0.6rem;
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		letter-spacing: 0.04em;
+		color: #4a453e;
+		text-align: center;
+	}
+
+	[data-theme="light"] .print {
+		background: #ffffff;
+		box-shadow: 0 1px 2px rgba(23, 20, 15, 0.12), 0 12px 26px -12px rgba(23, 20, 15, 0.4);
+	}
+
 	/* Smooth theme transitions for all themed elements */
 	*, *::before, *::after {
 		transition-property: background-color, border-color, color, box-shadow;

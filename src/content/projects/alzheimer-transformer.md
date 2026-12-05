@@ -8,7 +8,7 @@ hasWriteup: false
 externalUrl: "https://github.com/shakes76/PatternAnalysis-2024/tree/topic-recognition/recognition/AlzheimerTransformer_s4753820"
 githubUrl: "https://github.com/shakes76/PatternAnalysis-2024/tree/topic-recognition/recognition/AlzheimerTransformer_s4753820"
 tier: "main"
-order: 4
+order: 6
 status: "completed"
 startDate: "2024-10-21"
 category: "Computer Vision"

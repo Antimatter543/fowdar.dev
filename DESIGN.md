@@ -7,7 +7,7 @@ document it here, don't invent a local one-off.
 ## The idea in one line
 A quiet observatory at night: near-black space, starlight-gold accent, one serif
 voice for the words that matter, and NO bubble wrap. Motion is a budget spent
-on two things only: the hero sky and the Astraedus emblem. Everything else is
+on two things only: the hero sky and the photo prints (hero photos, project spreads). Everything else is
 still, typographic, and flat.
 
 ## Personality it must express (from Anti's own About copy)
@@ -45,8 +45,8 @@ Colors (theme follows the OS setting, toggle overrides; dark is the CSS base; `<
   rgba(23,20,15,.12); accent rust #b4531f; accent-2 #5b4bb5.
 
 Type:
-- `--font-display: 'Instrument Serif', Georgia, serif` -- ALL h1/h2/h3 and any
-  "voice" line. Regular weight only (it has one). Italic for the poetic line.
+- `--font-display` -- ALL h1/h2/h3 and any "voice" line. (It was Instrument Serif at the
+  revamp; the token is currently Inter, weights 400-700, so check `Layout.astro` before assuming a serif.) Regular weight only (it has one). Italic for the poetic line.
   Tight tracking: `letter-spacing: -0.02em`, `line-height: 1.05`.
 - `--font-body: 'Inter'` body copy, 1.05rem / 1.7.
 - `--font-mono: 'JetBrains Mono', ui-monospace, monospace` for meta: dates,
@@ -62,7 +62,7 @@ Layout:
   (`border-top: 1px solid var(--color-rule)`) is the preferred separator.
 - Radius: `--radius-sm` 4px for images/thumbnails, `--radius-md` 8px max for
   feature panels. NOTHING at 16px+ except the two remaining round things
-  (profile photo, Astraedus emblem).
+  (profile photo).
 
 ## Shared primitives (copy these patterns, keep classnames)
 Editorial section header (left-aligned, in the container):
@@ -79,7 +79,7 @@ Editorial section header (left-aligned, in the container):
 .sec-title { grid-column: 2; margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(2.2rem, 4vw, 3.4rem); line-height: 1.05; letter-spacing: -.02em; color: var(--color-heading); }
 .sec-lede { grid-column: 2; margin: .75rem 0 0; max-width: 60ch; color: var(--color-text-alt); }
 ```
-Section numbers on the homepage: 01 About, 02 Featured Projects, 03 Writing, 04 Contact.
+Section numbers on the homepage: 01 About, 02 Projects, 03 Contact.
 
 Row list (projects, posts): hairline-separated rows, whole row is the link.
 ```html
@@ -102,7 +102,8 @@ Feature panel (Nudge / SoulSync / latest post): flat `background: var(--color-su
 
 ## Motion budget
 - Allowed everywhere: `color`, `border-color`, `opacity`, `transform: translateX` on arrows, 0.25-0.4s ease.
-- Forbidden outside hero + Astraedus: `translateY` lifts, glow `box-shadow`, `scale` on images, gradient sweeps, floating shapes.
+- Prints (global `.print` in `Layout.astro`): a pile may deal in once on first view, and a hovered print may straighten, scale to 1.05 and come to the top. Nothing else about them moves.
+- Forbidden outside the hero and the prints: `translateY` lifts, glow `box-shadow`, `scale` on images, gradient sweeps, floating shapes.
 - Respect `prefers-reduced-motion`.
 
 ## Light theme rule (Astro scoping gotcha)

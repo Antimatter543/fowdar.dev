@@ -6,7 +6,7 @@ imageAlt: "AI Sports gameplay"
 technologies: ["Python", "Docker"]
 hasWriteup: true
 tier: "main"
-order: 10
+order: 12
 status: "completed"
 startDate: "2021-09-01"
 category: "AI & Game Development"

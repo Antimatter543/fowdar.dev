@@ -43,6 +43,21 @@ const projectsCollection = defineCollection({
       title: z.string(),
       poster: z.string(),
     })).optional(),
+    // Homepage "print spread": 2-3 polaroid-style prints shown beside the text. A project with `prints` is
+    // featured on the homepage (in `order`). The first print's shape picks the cluster layout: a 'wide' lead
+    // (16:10) gets [wide, tall, wide], a 'tall' lead (4:5) gets a fan of talls. Files are pre-cropped to shape.
+    // `video` (muted loop) plays in place of `src` while the print is on screen; `src` is its poster.
+    prints: z.array(z.object({
+      src: z.string(),
+      alt: z.string(),
+      caption: z.string().max(26),
+      shape: z.enum(['wide', 'tall']).default('tall'),
+      video: z.object({ webm: z.string(), mp4: z.string() }).optional(),
+    })).min(2).max(3).optional(),
+    // One short line under the name in the spread (falls back to the part of `title` after the dash).
+    tagline: z.string().optional(),
+    // Links shown in the spread, first = primary. Without it the spread links where the row would.
+    links: z.array(z.object({ label: z.string(), href: z.string() })).optional(),
     status: z.enum(['completed', 'in-progress', 'planned']),
     startDate: z.string().transform((str) => new Date(str)),
     endDate: z.string().transform((str) => new Date(str)).optional(),

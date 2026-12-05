@@ -8,7 +8,7 @@ hasWriteup: false
 externalUrl: "https://github.com/Antimatter543/CodeClash"
 githubUrl: "https://github.com/Antimatter543/CodeClash"
 tier: "main"
-order: 6
+order: 8
 status: "completed"
 startDate: "2024-08-15"
 category: "Web Application"

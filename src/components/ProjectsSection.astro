@@ -1,27 +1,23 @@
 ---
-import AstraedusShowcase from './AstraedusShowcase.astro';
-import ShippedAppsRow from './ShippedAppsRow.astro';
-import ProjectGrid from './ProjectGrid.astro';
-import OtherWorkList from './OtherWorkList.astro';
+// Homepage Projects: the featured projects as print spreads (any project with
+// `prints` in its frontmatter), then the rest of the main tier as a compact list.
+// The `tier: 'other'` list and the thumbnail rows live on /projects only.
+import ProjectSpreads from './ProjectSpreads.astro';
+import CompactProjectList from './CompactProjectList.astro';
+import { getProjectsByTier } from '../utils/projects';
 
-// Nudge and SoulSync get the feature panels above the list, so keep them out
-// of the row list to avoid showing them twice.
-const SHOWCASED_SLUGS = ['nudge', 'soulsync'];
+const more = (await getProjectsByTier('main')).filter((p) => !p.data.prints?.length);
 ---
 
 <section id="projects" class="projects-section">
   <div class="container">
     <header class="sec-head">
       <span class="sec-index">02</span>
-      <h2 class="sec-title">Featured Projects</h2>
+      <h2 class="sec-title">Projects</h2>
     </header>
 
-    <AstraedusShowcase />
-    <ShippedAppsRow />
-
-    <p class="list-label">More projects</p>
-    <ProjectGrid exclude={SHOWCASED_SLUGS} />
-    <OtherWorkList />
+    <ProjectSpreads />
+    <CompactProjectList projects={more} label="More projects" />
 
     <div class="list-footer">
       <a href="/projects" class="arrow-link">All projects <span aria-hidden="true">&#8594;</span></a>
@@ -67,16 +63,6 @@ const SHOWCASED_SLUGS = ['nudge', 'soulsync'];
     line-height: 1.05;
     letter-spacing: -0.02em;
     color: var(--color-heading);
-  }
-
-  /* ---- Quiet mono eyebrow above the row list ---- */
-  .list-label {
-    margin: 0 0 0.25rem;
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-text-dim);
   }
 
   /* ---- Arrow link under the list ---- */

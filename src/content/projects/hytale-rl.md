@@ -40,8 +40,27 @@ shorts:
   - id: "rkOxV-1AssY"
     title: "My Hytale AI survived on 10% HP"
     poster: "/images/projects/hytale-rl/short-rkOxV-1AssY.webp"
+prints:
+  - src: "/videos/hytale-rl-loop-poster.webp"
+    alt: "Two agents duelling in a 3D replay rebuilt from the game server's trace"
+    caption: "Replay · sword vs daggers"
+    shape: "wide"
+    video:
+      webm: "/videos/hytale-rl-loop.webm"
+      mp4: "/videos/hytale-rl-loop.mp4"
+  - src: "/images/projects/hytale-rl/print-sword-bow.webp"
+    alt: "Frame from a Short: a sword agent closing in on an archer agent in a grass arena"
+    caption: "Swordsman vs archer"
+    shape: "tall"
+  - src: "/images/projects/hytale-rl/print-mace.webp"
+    alt: "A mace agent mid-jump slamming a sword agent, captioned jump + mace slam, minus 29 percent"
+    caption: "Mace slam · −29 %"
+    shape: "wide"
+links:
+  - label: "Watch the fights"
+    href: "/projects/hytale-rl"
 tier: "main"
-order: 3
+order: 1
 status: "in-progress"
 startDate: "2026-10-14"
 category: "Reinforcement Learning"

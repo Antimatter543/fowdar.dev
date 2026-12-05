@@ -1,24 +1,26 @@
 ---
-// Compact "Other work" list: every `tier: 'other'` project as one hairline row
-// (year · linked title · one-line description · 2-3 tech words in mono).
-// Sits under the main project rows on the homepage and on /projects.
-import { getProjectsByTier, getProjectHref } from '../utils/projects';
+// A compact project list: one hairline row per project (year · linked title ·
+// one-line description · 2-3 tech words in mono), under a small mono label.
+// Homepage: the main projects that aren't shown as print spreads ("More projects").
+// /projects: the `tier: 'other'` projects ("Other work").
+import { getProjectHref, type Project } from '../utils/projects';
 
 interface Props {
+  projects: Project[];
+  label: string;
   /** Heading level for the list label ('h3' under a section h2, 'h2' on /projects). */
   headingLevel?: 'h2' | 'h3';
 }
 
-const { headingLevel = 'h3' } = Astro.props;
+const { projects, label, headingLevel = 'h3' } = Astro.props;
 const Heading = headingLevel;
-const projects = await getProjectsByTier('other');
 // Inline SVG, not the U+2197 character: Chrome draws that as a blue emoji box.
 const EXT_ICON = '<svg class="ext-icon" width="0.8em" height="0.8em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>';
 ---
 
 {projects.length > 0 && (
   <div class="other-work">
-    <Heading class="other-label">Other work</Heading>
+    <Heading class="other-label">{label}</Heading>
     <ul class="other-list" role="list">
       {projects.map((project) => {
         const d = project.data;

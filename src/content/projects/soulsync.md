@@ -8,8 +8,27 @@ hasWriteup: false
 externalUrl: "https://play.google.com/store/apps/details?id=com.raeduslabs.soulsyncapp"
 liveUrl: "https://play.google.com/store/apps/details?id=com.raeduslabs.soulsyncapp"
 githubUrl: "https://github.com/Antimatter543/mood-tracker"
+tagline: "A mood tracker that never phones home."
+prints:
+  - src: "/images/projects/soulsync/print-year.webp"
+    alt: "SoulSync statistics: a year of days as a green mood heatmap"
+    caption: "A whole year"
+    shape: "tall"
+  - src: "/images/projects/soulsync/print-home.webp"
+    alt: "SoulSync home screen: today's mood 9.0, a 24-day streak and the past 7 days as a line chart"
+    caption: "Today's mood"
+    shape: "tall"
+  - src: "/images/projects/soulsync/print-insights.webp"
+    alt: "SoulSync insights: a 24-day streak, average mood 6.4 over 102 entries, and a plain-English summary"
+    caption: "Insights"
+    shape: "tall"
+links:
+  - label: "Get it on Google Play"
+    href: "https://play.google.com/store/apps/details?id=com.raeduslabs.soulsyncapp"
+  - label: "Source"
+    href: "https://github.com/Antimatter543/mood-tracker"
 tier: "main"
-order: 2
+order: 4
 status: "completed"
 startDate: "2025-03-24"
 category: "Mobile App"

@@ -3,7 +3,10 @@
 // shipped apps), then the compact "Other work" list (tier 'other').
 import Layout from '../layouts/Layout.astro';
 import ProjectGrid from '../components/ProjectGrid.astro';
-import OtherWorkList from '../components/OtherWorkList.astro';
+import CompactProjectList from '../components/CompactProjectList.astro';
+import { getProjectsByTier } from '../utils/projects';
+
+const otherWork = await getProjectsByTier('other');
 ---
 
 <Layout title="Projects | Yuvraj Fowdar" description="Projects by Yuvraj Fowdar: shipped Android apps, reinforcement learning, machine learning, GenAI pipelines and full-stack web apps.">
@@ -15,7 +18,7 @@ import OtherWorkList from '../components/OtherWorkList.astro';
       </header>
 
       <ProjectGrid headingLevel="h2" />
-      <OtherWorkList headingLevel="h2" />
+      <CompactProjectList projects={otherWork} label="Other work" headingLevel="h2" />
     </div>
   </div>
 </Layout>

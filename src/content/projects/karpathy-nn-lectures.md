@@ -8,7 +8,7 @@ hasWriteup: false
 externalUrl: "https://github.com/Antimatter543/karpathy-NN-lectures"
 githubUrl: "https://github.com/Antimatter543/karpathy-NN-lectures"
 tier: "main"
-order: 9
+order: 11
 status: "completed"
 startDate: "2023-02-22"
 category: "Machine Learning"

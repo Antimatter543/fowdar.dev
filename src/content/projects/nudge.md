@@ -8,8 +8,27 @@ hasWriteup: false
 externalUrl: "https://play.google.com/store/apps/details?id=dev.astraedus.nudge&hl=en_AU"
 liveUrl: "https://play.google.com/store/apps/details?id=dev.astraedus.nudge&hl=en_AU"
 githubUrl: "https://github.com/astraedus/nudge"
+tagline: "Break the scroll, take back your time."
+prints:
+  - src: "/images/projects/nudge/print-dashboard.webp"
+    alt: "Nudge home screen: screen time, active rules, 30 blocked and 1 walked away"
+    caption: "Dashboard"
+    shape: "tall"
+  - src: "/images/projects/nudge/print-pause.webp"
+    alt: "Nudge's delay screen: a 13-second countdown ring, Pause and reflect, and an I changed my mind button"
+    caption: "Delay to open"
+    shape: "tall"
+  - src: "/images/projects/nudge/print-breathe.webp"
+    alt: "Nudge's breathing exercise: Breathe in, with 15 seconds remaining"
+    caption: "Breathe first"
+    shape: "tall"
+links:
+  - label: "Get it on Google Play"
+    href: "https://play.google.com/store/apps/details?id=dev.astraedus.nudge&hl=en_AU"
+  - label: "Source"
+    href: "https://github.com/astraedus/nudge"
 tier: "main"
-order: 1
+order: 2
 status: "completed"
 startDate: "2026-07-05"
 category: "Mobile App"

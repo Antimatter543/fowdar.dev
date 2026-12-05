@@ -1,0 +1,417 @@
+---
+// The featured projects on the homepage, each as a "spread": a small pile of
+// polaroid-style prints on one side and the words on the other, sides alternating
+// down the page. A project is featured when its frontmatter has `prints`; the
+// order is the project's `order`. The print frame is the global `.print`
+// (Layout.astro), the same one the hero photos use.
+import { getProjectsByTier, getProjectHref } from '../utils/projects';
+
+const projects = (await getProjectsByTier('main')).filter((p) => p.data.prints?.length);
+
+const isExternal = (href: string) => /^https?:\/\//.test(href);
+const isPlay = (href: string) => href.includes('play.google.com');
+// Inline SVG, not the U+2197 character: Chrome draws that as a blue emoji box.
+const EXT_ICON = '<svg class="ext-icon" width="0.8em" height="0.8em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>';
+const PLAY_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 2.3a1 1 0 0 0-.5.9v17.6a1 1 0 0 0 .5.9l9.3-9.7-9.3-9.7Zm10.7 8.3 2.9-3L5.9 1.5a1 1 0 0 0-.4-.1l8.8 9.2Zm0 2.8L5.5 22.6a1 1 0 0 0 .4-.1l11.3-6.1-2.9-3Zm4.2-1.4 3-1.6c.8-.4.8-1.6 0-2l-3-1.6-3.3 3.3 3.3 3.3Z"/></svg>';
+---
+
+<div class="spreads">
+  {projects.map((project, i) => {
+    const d = project.data;
+    const prints = d.prints!;
+    const row = getProjectHref(project);
+    const links = d.links ?? (row ? [{ label: row.external ? 'View project' : 'Read more', href: row.href }] : []);
+    const main = links[0];
+    const [name, ...rest] = d.title.split(/\s[–-]\s/);
+    const tagline = d.tagline ?? rest.join(' – ');
+    const year = d.startDate.getFullYear();
+    const tech = d.technologies.slice(0, 4).join(' · ');
+    const layout = prints[0].shape === 'wide' ? 'wide' : 'tall';
+    return (
+      <article class:list={['spread', { 'spread-flip': i % 2 === 1 }]} id={project.slug}>
+        <div class:list={['cluster', `cluster-${layout}`, `cluster-n${prints.length}`]} data-cluster>
+          {prints.map((print, j) => {
+            const Slot = main ? 'a' : 'div';
+            return (
+              <Slot
+                class:list={['slot', `slot-${j + 1}`]}
+                href={main?.href}
+                target={main && isExternal(main.href) ? '_blank' : undefined}
+                rel={main && isExternal(main.href) ? 'noopener noreferrer' : undefined}
+                tabindex={main ? -1 : undefined}
+              >
+                <figure class="print">
+                  <span class:list={['photo', `photo-${print.shape}`]}>
+                    {print.video ? (
+                      <video muted loop playsinline preload="none" poster={print.src} aria-label={print.alt} data-print-video>
+                        <source src={print.video.webm} type="video/webm" />
+                        <source src={print.video.mp4} type="video/mp4" />
+                      </video>
+                    ) : (
+                      <img src={print.src} alt={print.alt} loading="lazy" decoding="async" />
+                    )}
+                  </span>
+                  <figcaption>{print.caption}</figcaption>
+                </figure>
+              </Slot>
+            );
+          })}
+        </div>
+
+        <div class="spread-text">
+          <p class="spread-eyebrow">
+            {year}<span class="sep">·</span>{d.category}
+            {d.status === 'in-progress' && <Fragment><span class="sep">·</span><span class="live">ongoing</span></Fragment>}
+          </p>
+          <h3 class="spread-title">
+            {main ? (
+              <a
+                href={main.href}
+                target={isExternal(main.href) ? '_blank' : undefined}
+                rel={isExternal(main.href) ? 'noopener noreferrer' : undefined}
+              >{name}</a>
+            ) : name}
+          </h3>
+          {tagline && <p class="spread-tagline">{tagline}</p>}
+          <p class="spread-desc">{d.description}</p>
+          <p class="spread-tech">{tech}</p>
+          {(links.length > 0 || d.comingSoon) && (
+            <div class="spread-links">
+              {links.map((link, k) => {
+                const ext = isExternal(link.href);
+                const store = isPlay(link.href);
+                return (
+                  <a
+                    class={store ? 'store-cta' : 'arrow-link'}
+                    href={link.href}
+                    target={ext ? '_blank' : undefined}
+                    rel={ext ? 'noopener noreferrer' : undefined}
+                  >
+                    {store && <Fragment set:html={PLAY_ICON} />}
+                    {link.label}
+                    {!store && (ext
+                      ? <Fragment set:html={EXT_ICON} />
+                      : <span class="arrow" aria-hidden="true">&#8594;</span>)}
+                  </a>
+                );
+              })}
+              {d.comingSoon && <span class="spread-soon">{d.comingSoon}</span>}
+            </div>
+          )}
+        </div>
+      </article>
+    );
+  })}
+</div>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Deal the prints in once, the first time a pile scrolls into view. Without JS, under
+  // reduced motion, or for a pile already on screen at load, they are simply there.
+  if (!reduce && 'IntersectionObserver' in window) {
+    const dealt = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('is-in');
+        dealt.unobserve(entry.target);
+      }
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll<HTMLElement>('[data-cluster]').forEach((cluster) => {
+      if (cluster.getBoundingClientRect().top < window.innerHeight * 0.85) return;
+      cluster.classList.add('will-deal');
+      dealt.observe(cluster);
+    });
+  }
+
+  // A print that holds a clip: fetch and play it only while it is on screen.
+  // Under reduced motion it stays on its poster still.
+  const clips = document.querySelectorAll<HTMLVideoElement>('video[data-print-video]');
+  if (!reduce && 'IntersectionObserver' in window) {
+    const onScreen = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        const video = entry.target as HTMLVideoElement;
+        if (entry.isIntersecting) video.play().catch(() => {});
+        else video.pause();
+      }
+    }, { threshold: 0.35 });
+    clips.forEach((video) => onScreen.observe(video));
+  }
+</script>
+
+<style>
+  .spreads {
+    display: grid;
+    row-gap: clamp(4.5rem, 9vw, 7rem);
+  }
+
+  .spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+    grid-template-areas: "text pile";
+    column-gap: clamp(2.5rem, 6vw, 5.5rem);
+    align-items: center;
+    scroll-margin-top: 6rem;
+  }
+
+  .spread-flip {
+    grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+    grid-template-areas: "pile text";
+  }
+
+  .cluster { grid-area: pile; }
+  .spread-text { grid-area: text; }
+
+  /* ---- The pile: slots are placed in % of a box with a fixed shape, so it scales as one piece ---- */
+  .cluster {
+    position: relative;
+    width: 100%;
+  }
+
+  .cluster-wide { aspect-ratio: 480 / 410; }
+  .cluster-wide.cluster-n2 { aspect-ratio: 480 / 350; }
+  .cluster-tall { aspect-ratio: 480 / 285; }
+
+  .slot {
+    --r: 0deg;
+    position: absolute;
+    display: block;
+    text-decoration: none;
+    transform: rotate(var(--r));
+    transition: transform 0.3s ease;
+  }
+
+  /* Wide lead: one big landscape print, a portrait leaning in from the right, a small landscape tucked under. */
+  .cluster-wide .slot-1 { --r: -3deg; left: 0; top: 0; width: 66%; z-index: 1; }
+  .cluster-wide .slot-2 { --r: 4deg; left: 59%; top: 19%; width: 40%; z-index: 2; }
+  .cluster-wide .slot-3 { --r: 2deg; left: 8%; top: 56%; width: 44%; z-index: 3; }
+
+  /* Tall lead: portraits fanned like a hand of cards. */
+  .cluster-tall .slot-1 { --r: -6deg; left: 0; top: 8%; width: 37%; z-index: 1; }
+  .cluster-tall .slot-2 { --r: 1.5deg; left: 31.5%; top: 0; width: 37%; z-index: 2; }
+  .cluster-tall .slot-3 { --r: 6deg; left: 63%; top: 7%; width: 37%; z-index: 1; }
+  .cluster-tall.cluster-n2 .slot-1 { left: 10%; }
+  .cluster-tall.cluster-n2 .slot-2 { --r: 5deg; left: 50%; top: 6%; }
+
+  .photo {
+    display: block;
+    overflow: hidden;
+    border-radius: 1px;
+    outline: 1px solid rgba(23, 20, 15, 0.14); /* keeps a pale screenshot from melting into the frame */
+    outline-offset: -1px;
+  }
+
+  .photo-wide { aspect-ratio: 16 / 10; }
+  .photo-tall { aspect-ratio: 4 / 5; }
+
+  .photo img,
+  .photo video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .print figcaption {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Pick one up: it straightens, comes to the top of the pile and grows a touch. */
+  @media (hover: hover) {
+    .cluster .slot:hover,
+    .cluster .slot:focus-visible {
+      z-index: 5;
+      transform: rotate(0deg) scale(1.05);
+    }
+  }
+
+  /* Dealt in on first view (the class is only ever added by the script). */
+  .will-deal .print {
+    opacity: 0;
+    transform: translateY(26px) rotate(-7deg);
+  }
+
+  .will-deal.is-in .print {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.6s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .will-deal.is-in .slot-2 .print { transition-delay: 0.12s; }
+  .will-deal.is-in .slot-3 .print { transition-delay: 0.24s; }
+
+  /* ---- The words ---- */
+  .spread-eyebrow {
+    margin: 0 0 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-dim);
+  }
+
+  .spread-eyebrow .sep {
+    margin: 0 0.5em;
+    color: var(--accent);
+  }
+
+  .spread-eyebrow .live {
+    color: var(--accent);
+  }
+
+  .spread-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.9rem, 3.4vw, 2.7rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--color-heading);
+  }
+
+  .spread-title a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.25s ease;
+  }
+
+  .spread-title a:hover,
+  .spread:has(.slot:hover) .spread-title a {
+    color: var(--accent);
+  }
+
+  .spread-tagline {
+    margin: 0.55rem 0 0;
+    font-size: 1.08rem;
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .spread-desc {
+    margin: 1.1rem 0 0;
+    max-width: 52ch;
+    color: var(--color-text);
+    line-height: 1.7;
+  }
+
+  .spread-tech {
+    margin: 0.9rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    color: var(--color-text-dim);
+  }
+
+  .spread-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem 1.6rem;
+    margin-top: 1.5rem;
+  }
+
+  .arrow-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    color: var(--accent);
+    font-weight: 500;
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.25s ease;
+  }
+
+  .arrow-link:hover {
+    border-bottom-color: var(--accent);
+  }
+
+  .arrow-link .arrow {
+    display: inline-block;
+    transition: transform 0.25s ease;
+  }
+
+  .arrow-link:hover .arrow {
+    transform: translateX(4px);
+  }
+
+  .store-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.05rem;
+    border-radius: var(--radius-sm);
+    background: var(--accent);
+    color: #17140f;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: opacity 0.25s ease;
+  }
+
+  .store-cta:hover {
+    opacity: 0.88;
+  }
+
+  :global([data-theme="light"]) .store-cta {
+    color: #fffaf3;
+  }
+
+  .spread-soon {
+    padding: 0.25rem 0.55rem;
+    border: 1px solid var(--accent);
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  /* Stacked: the pile first, centred, then the words. */
+  @media (max-width: 860px) {
+    .spread,
+    .spread-flip {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "pile" "text";
+      row-gap: 2rem;
+    }
+
+    .cluster {
+      max-width: 26rem;
+      margin: 0 auto;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .print {
+      padding: 6px 6px 0;
+    }
+
+    .print figcaption {
+      padding: 0.35rem 0 0.45rem;
+      font-size: 0.56rem;
+      letter-spacing: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slot,
+    .spread-title a,
+    .arrow-link,
+    .arrow-link .arrow,
+    .store-cta {
+      transition: none;
+    }
+
+    .cluster .slot:hover,
+    .cluster .slot:focus-visible {
+      transform: rotate(var(--r));
+    }
+
+    .arrow-link:hover .arrow {
+      transform: none;
+    }
+  }
+</style>

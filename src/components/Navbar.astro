@@ -86,7 +86,7 @@
   }
 
   /* Avatar: quiet ring at rest; on hover it tilts, grows, and the ring lights up
-     with a slow orbiting arc (same language as the Astraedus emblem). */
+     with a slow orbiting arc. */
   .avatar {
     position: relative;
     width: 36px;
@@ -388,7 +388,7 @@
     // Active-section underline.
     // On a non-homepage route the active link is the one whose pathname matches;
     // on the homepage it tracks the section currently under the navbar.
-    const sectionIds = ['home', 'about', 'projects', 'writing', 'contact'];
+    const sectionIds = ['home', 'about', 'projects', 'contact'];
     const sectionLinks = new Map();
     navLinkItems.forEach(link => {
       const id = link.dataset.section;
