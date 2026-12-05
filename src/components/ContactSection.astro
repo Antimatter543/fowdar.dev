@@ -1,13 +1,13 @@
 ---
-// Contact: one hairline row per way to reach Anti, plus the blog (the old
-// standalone Writing section was folded in here on 2026-12-05).
+// Contact: a row of icons, no words. Hovering (or focusing) one shows where it goes;
+// Discord copies the handle instead of opening anything. (Anti, 2026-12-05: the rows of
+// text were "weak and ugly": people know these icons.) The blog is the last icon since
+// the standalone Writing section was folded in here.
 const EMAIL = 'hello@raeduslabs.com';
 const DISCORD_HANDLE = 'antiraedus';
 const LINKEDIN_URL = 'https://www.linkedin.com/in/yuvraj-fowdar/';
 const GITHUB_URL = 'https://github.com/Antimatter543';
 const BLOG_URL = 'https://antimatter543.github.io/';
-// Inline SVG, not the U+2197 character: Chrome draws that as a blue emoji box.
-const EXT_ICON = '<svg width="0.85em" height="0.85em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>';
 ---
 
 <section id="contact" class="contact-section">
@@ -18,49 +18,80 @@ const EXT_ICON = '<svg width="0.85em" height="0.85em" viewBox="0 0 24 24" fill="
       <p class="sec-lede">Want to talk? Any of these reach me.</p>
     </header>
 
-    <ul class="crows" role="list">
+    <ul class="icons" role="list">
       <li>
-        <a class="crow" href={`mailto:${EMAIL}`}>
-          <span class="crow-label">Email</span>
-          <span class="crow-value">{EMAIL}</span>
-          <span class="crow-hint" aria-hidden="true">&#8594;</span>
+        <a class="icon" href={`mailto:${EMAIL}`} aria-label={`Email ${EMAIL}`}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2.5" y="4.5" width="19" height="15" rx="2"/>
+            <path d="m3 6.5 9 6.5 9-6.5"/>
+          </svg>
+          <span class="tip" aria-hidden="true">{EMAIL}</span>
         </a>
       </li>
       <li>
-        <a class="crow" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer me">
-          <span class="crow-label">LinkedIn</span>
-          <span class="crow-value">in/yuvraj-fowdar</span>
-          <span class="crow-hint" aria-hidden="true" set:html={EXT_ICON} />
+        <a class="icon" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer me" aria-label="LinkedIn: in/yuvraj-fowdar">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
+          <span class="tip" aria-hidden="true">in/yuvraj-fowdar</span>
         </a>
       </li>
       <li>
-        <button type="button" class="crow" id="discord-copy" data-handle={DISCORD_HANDLE}>
-          <span class="crow-label">Discord</span>
-          <span class="crow-value" id="discord-handle">@{DISCORD_HANDLE}</span>
-          <span class="crow-hint crow-hint-text" id="discord-hint" aria-live="polite">Copy</span>
+        <a class="icon" href={GITHUB_URL} target="_blank" rel="noopener noreferrer me" aria-label="GitHub: Antimatter543">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+          <span class="tip" aria-hidden="true">Antimatter543</span>
+        </a>
+      </li>
+      <li>
+        <button type="button" class="icon" id="discord-copy" data-handle={DISCORD_HANDLE} aria-label={`Discord: copy the handle ${DISCORD_HANDLE}`}>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 0 0-4.8851-1.5152.0741.0741 0 0 0-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 0 0-.0785-.037 19.7363 19.7363 0 0 0-4.8852 1.515.0699.0699 0 0 0-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 0 0 .0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 0 0 .0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 0 0-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 0 1-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 0 1 .0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 0 1 .0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 0 1-.0066.1276 12.2986 12.2986 0 0 1-1.873.8914.0766.0766 0 0 0-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 0 0 .0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 0 0 .0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 0 0-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
+          <span class="tip" id="discord-tip" aria-live="polite">@{DISCORD_HANDLE} · click to copy</span>
         </button>
       </li>
       <li>
-        <a class="crow" href={GITHUB_URL} target="_blank" rel="noopener noreferrer me">
-          <span class="crow-label">GitHub</span>
-          <span class="crow-value">Antimatter543</span>
-          <span class="crow-hint" aria-hidden="true" set:html={EXT_ICON} />
-        </a>
-      </li>
-      <li>
-        <a class="crow" href={BLOG_URL} target="_blank" rel="noopener noreferrer me">
-          <span class="crow-label">Blog</span>
-          <span class="crow-value">antimatter543.github.io <span class="crow-note">essays, write-ups and the odd reflection</span></span>
-          <span class="crow-hint" aria-hidden="true" set:html={EXT_ICON} />
+        <a class="icon" href={BLOG_URL} target="_blank" rel="noopener noreferrer me" aria-label="Blog: antimatter543.github.io">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+          </svg>
+          <span class="tip" aria-hidden="true">Blog · antimatter543.github.io</span>
         </a>
       </li>
     </ul>
   </div>
 </section>
 
+<script>
+  // Discord has no profile URL worth linking: the icon copies the handle and says so.
+  const button = document.getElementById('discord-copy');
+  const tip = document.getElementById('discord-tip');
+  if (button && tip) {
+    const idle = tip.textContent ?? '';
+    let timer = 0;
+    const flash = (message: string) => {
+      tip.textContent = message;
+      button.classList.add('is-copied');
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        tip.textContent = idle;
+        button.classList.remove('is-copied');
+      }, 1800);
+    };
+    button.addEventListener('click', () => {
+      const handle = button.dataset.handle ?? '';
+      if (!navigator.clipboard?.writeText) {
+        flash(`@${handle}`);
+        return;
+      }
+      navigator.clipboard.writeText(handle).then(
+        () => flash(`Copied @${handle}`),
+        () => flash(`@${handle}`)
+      );
+    });
+  }
+</script>
+
 <style>
   .contact-section {
-    padding: clamp(5rem, 10vw, 8rem) 0;
+    padding: clamp(4.5rem, 9vw, 7rem) 0 clamp(5.5rem, 10vw, 8rem);
     background-color: var(--color-bg-alt);
     border-top: 1px solid var(--color-rule);
   }
@@ -77,7 +108,7 @@ const EXT_ICON = '<svg width="0.85em" height="0.85em" viewBox="0 0 24 24" fill="
     grid-template-columns: 3.5rem 1fr;
     gap: 0 1rem;
     align-items: baseline;
-    margin-bottom: clamp(2rem, 4vw, 3rem);
+    margin-bottom: 2.25rem;
   }
 
   .sec-index {
@@ -105,82 +136,71 @@ const EXT_ICON = '<svg width="0.85em" height="0.85em" viewBox="0 0 24 24" fill="
     color: var(--color-text-alt);
   }
 
-  /* ---- Rows: the whole row is the link (or, for Discord, the copy button) ---- */
-  .crows {
+  /* ---- The icons: lined up under the title ---- */
+  .icons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
     list-style: none;
     margin: 0;
-    padding: 0;
-    border-bottom: 1px solid var(--color-rule);
+    padding: 0 0 0 4.5rem;
   }
 
-  .crow {
+  .icon {
+    position: relative;
     display: grid;
-    grid-template-columns: 3.5rem 7rem minmax(0, 1fr) auto;
-    gap: 0 1rem;
-    align-items: baseline;
-    width: 100%;
-    padding: 1.15rem 0;
-    border: 0;
-    border-top: 1px solid var(--color-rule);
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    padding: 0;
+    border: 1px solid var(--color-rule);
+    border-radius: 50%;
     background: none;
+    color: var(--color-heading);
     font: inherit;
-    text-align: left;
-    text-decoration: none;
-    color: inherit;
     cursor: pointer;
+    transition: color 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
   }
 
-  .crow-label {
-    grid-column: 2;
+  .icon svg {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+
+  .icon:hover,
+  .icon:focus-visible,
+  .icon.is-copied {
+    color: var(--accent);
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+  }
+
+  /* Where it goes, shown under the icon on hover / focus (and after a copy). */
+  .tip {
+    position: absolute;
+    top: calc(100% + 0.7rem);
+    left: 50%;
+    transform: translateX(-50%);
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-text-dim);
-  }
-
-  .crow-value {
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    color: var(--color-heading);
-    overflow-wrap: anywhere;
-    transition: color 0.25s ease;
-  }
-
-  .crow-note {
-    margin-left: 0.75rem;
-    font-family: var(--font-body);
-    font-size: 0.95rem;
-    font-weight: 400;
-    letter-spacing: 0;
-    color: var(--color-text-alt);
-  }
-
-  .crow-hint {
-    display: inline-block;
-    color: var(--color-text-dim);
-    transition: color 0.25s ease, transform 0.25s ease;
-  }
-
-  .crow-hint-text {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  .crow:hover .crow-value,
-  .crow:focus-visible .crow-value,
-  .crow:hover .crow-hint,
-  .crow:focus-visible .crow-hint,
-  .crow-hint.is-copied {
+    letter-spacing: 0.04em;
+    white-space: nowrap;
     color: var(--accent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
   }
 
-  a.crow:hover .crow-hint {
-    transform: translateX(4px);
+  .icon:hover .tip,
+  .icon:focus-visible .tip,
+  .icon.is-copied .tip {
+    opacity: 1;
+  }
+
+  /* The first and last tips would run off a narrow screen if centred. */
+  .icons li:first-child .tip {
+    left: 0;
+    transform: none;
   }
 
   @media (max-width: 600px) {
@@ -192,77 +212,27 @@ const EXT_ICON = '<svg width="0.85em" height="0.85em" viewBox="0 0 24 24" fill="
       grid-template-columns: 2.75rem 1fr;
     }
 
-    .crow {
-      grid-template-columns: minmax(0, 1fr) auto;
-      row-gap: 0.25rem;
+    .icons {
+      gap: 0.6rem;
+      padding-left: 0;
     }
 
-    .crow-label {
-      grid-column: 1 / -1;
+    .icon {
+      width: 3.4rem;
+      height: 3.4rem;
     }
 
-    .crow-value {
-      font-size: 1.1rem;
-    }
-
-    .crow-note {
-      display: block;
-      margin: 0.15rem 0 0;
+    .icons li:last-child .tip {
+      left: auto;
+      right: 0;
+      transform: none;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .crow-value,
-    .crow-hint {
+    .icon,
+    .tip {
       transition: none;
-    }
-
-    a.crow:hover .crow-hint {
-      transform: none;
     }
   }
 </style>
-
-<script>
-  (() => {
-    const button = document.getElementById('discord-copy');
-    const hint = document.getElementById('discord-hint');
-    const handleEl = document.getElementById('discord-handle');
-    if (!button || !hint || !handleEl) return;
-
-    const handle = button.dataset.handle || '';
-    const idleLabel = hint.textContent || 'Copy';
-    let resetTimer = 0;
-
-    const flash = (message) => {
-      hint.textContent = message;
-      hint.classList.add('is-copied');
-      window.clearTimeout(resetTimer);
-      resetTimer = window.setTimeout(() => {
-        hint.textContent = idleLabel;
-        hint.classList.remove('is-copied');
-      }, 1500);
-    };
-
-    const selectHandle = () => {
-      const selection = window.getSelection();
-      if (!selection) return;
-      const range = document.createRange();
-      range.selectNodeContents(handleEl);
-      selection.removeAllRanges();
-      selection.addRange(range);
-      flash('Selected');
-    };
-
-    button.addEventListener('click', () => {
-      if (!navigator.clipboard?.writeText) {
-        selectHandle();
-        return;
-      }
-      navigator.clipboard.writeText(handle).then(
-        () => flash('Copied!'),
-        () => selectHandle()
-      );
-    });
-  })();
-</script>
