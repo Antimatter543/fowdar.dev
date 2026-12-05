@@ -12,7 +12,7 @@ const more = (await getProjectsByTier('main')).filter((p) => !p.data.prints?.len
 <section id="projects" class="projects-section">
   <div class="container">
     <header class="sec-head">
-      <span class="sec-index">02</span>
+      <span class="sec-index">01</span>
       <h2 class="sec-title">Projects</h2>
     </header>
 
@@ -28,8 +28,7 @@ const more = (await getProjectsByTier('main')).filter((p) => !p.data.prints?.len
 <style>
   .projects-section {
     padding: clamp(5rem, 10vw, 8rem) 0;
-    background-color: var(--color-bg);
-    border-top: 1px solid var(--color-rule);
+    background-color: var(--color-bg-alt);
   }
 
   .container {
