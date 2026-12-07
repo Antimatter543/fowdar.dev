@@ -7,9 +7,14 @@ technologies: ["Python", "PyTorch", "PPO self-play", "Java (Hytale server plugin
 hasWriteup: true
 comingSoon: "Video coming soon"
 loop:
-  webm: "/videos/hytale-rl-loop.webm"
-  mp4: "/videos/hytale-rl-loop.mp4"
-  poster: "/videos/hytale-rl-loop-poster.webp"
+  webm: "/videos/hytale-rl/duel-game.webm"
+  mp4: "/videos/hytale-rl/duel-game.mp4"
+  poster: "/videos/hytale-rl/duel-game-poster.webp"
+hero:
+  webm: "/videos/hytale-rl/brains-live.webm"
+  mp4: "/videos/hytale-rl/brains-live.mp4"
+  poster: "/videos/hytale-rl/brains-live-poster.webp"
+  caption: "In the game, with both networks drawn live: a bow-only exploiter agent (left) against the main agent (right). Every cell, bar and number is the network's real value at that decision: what it sees, its LSTM memory, the action it samples and how much it thinks it is winning."
 replay:
   src: "/replay/?embed=1"
   poster: "/replay/poster.webp"
@@ -42,13 +47,13 @@ shorts:
     poster: "/images/projects/hytale-rl/short-rkOxV-1AssY.webp"
 tagline: "Beat the game's built-in combat AI 128–0. Then beat me 17–0."
 prints:
-  - src: "/videos/hytale-rl-loop-poster.webp"
-    alt: "Two agents duelling in a 3D replay rebuilt from the game server's trace"
-    caption: "Replay · sword vs daggers"
+  - src: "/videos/hytale-rl/duel-game-poster.webp"
+    alt: "In-game footage: a dagger agent swings at an archer agent in a hedge arena"
+    caption: "In game · daggers vs bow"
     shape: "wide"
     video:
-      webm: "/videos/hytale-rl-loop.webm"
-      mp4: "/videos/hytale-rl-loop.mp4"
+      webm: "/videos/hytale-rl/duel-game.webm"
+      mp4: "/videos/hytale-rl/duel-game.mp4"
   - src: "/images/projects/hytale-rl/print-sword-bow.webp"
     alt: "Frame from a Short: a sword agent closing in on an archer agent in a grass arena"
     caption: "Swordsman vs archer"

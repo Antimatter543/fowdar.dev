@@ -33,6 +33,7 @@ const duration = getProjectDuration(entry.data.startDate, entry.data.endDate);
 const statusText = entry.data.status === 'in-progress' ? 'in progress' : entry.data.status;
 const techLine = entry.data.technologies.join(' · ');
 const replay = entry.data.replay;
+const hero = entry.data.hero;
 const replayTitle = `${entry.data.title}: 3D fight replay`;
 const clips = entry.data.clips ?? [];
 const shorts = entry.data.shorts ?? [];
@@ -72,7 +73,25 @@ const clipsLead = clips.length % 2 === 1;
               <p class="soon-badge">{entry.data.comingSoon}</p>
             )}
 
-            {replay ? (
+            {hero ? (
+              <figure class="clip hero-clip">
+                <div class="clip-frame">
+                  <img class="clip-still" src={hero.poster} alt="" width="1280" height="720" decoding="async" />
+                  <video class="clip-video" muted loop playsinline preload="none" disablepictureinpicture
+                    controlslist="nodownload noremoteplayback" width="1280" height="720" data-clip>
+                    <source src={hero.webm} type="video/webm" />
+                    <source src={hero.mp4} type="video/mp4" />
+                  </video>
+                  <noscript>
+                    <video class="clip-video" muted loop playsinline preload="none" controls poster={hero.poster} width="1280" height="720">
+                      <source src={hero.webm} type="video/webm" />
+                      <source src={hero.mp4} type="video/mp4" />
+                    </video>
+                  </noscript>
+                </div>
+                <figcaption class="clip-caption">{hero.caption}</figcaption>
+              </figure>
+            ) : replay ? (
               <figure class="replay">
                 <div class="replay-frame" data-replay-src={replay.src} data-replay-title={replayTitle}>
                   <img class="replay-poster" src={replay.poster} alt="" width="1280" height="720" decoding="async" />
@@ -134,6 +153,23 @@ const clipsLead = clips.length % 2 === 1;
                   </figure>
                 ))}
               </div>
+            </section>
+          )}
+
+          {hero && replay && (
+            <section class="media-sec" aria-labelledby="replay-title">
+              <h2 id="replay-title" class="media-title">3D replay</h2>
+              <p class="media-lede">A fight rebuilt in the browser from the game server's per-tick trace. Drag to orbit, scroll to zoom, click the strip to seek.</p>
+              <figure class="replay">
+                <div class="replay-frame" data-replay-src={replay.src} data-replay-title={replayTitle}>
+                  <img class="replay-poster" src={replay.poster} alt="" width="1280" height="720" decoding="async" />
+                  <span class="replay-loading" aria-hidden="true">Loading the 3D replay…</span>
+                  <noscript>
+                    <iframe src={replay.src} title={replayTitle} loading="lazy"></iframe>
+                  </noscript>
+                </div>
+                <figcaption class="replay-caption">{replay.caption}</figcaption>
+              </figure>
             </section>
           )}
 
@@ -370,8 +406,13 @@ const clipsLead = clips.length % 2 === 1;
   }
 
   /* ---- Embedded 3D replay: poster first, the iframe swaps in when scrolled near ---- */
-  .replay {
+  .replay,
+  .hero-clip {
     margin: 2.5rem 0 0;
+  }
+
+  .media-sec .replay {
+    margin-top: 0;
   }
 
   .replay-frame {

@@ -28,6 +28,9 @@ const projectsCollection = defineCollection({
     // Optional embedded 3D replay on the project page (/replay/?embed=1): a
     // 16:9 iframe that loads only when scrolled near, poster image first.
     replay: z.object({ src: z.string(), poster: z.string(), caption: z.string() }).optional(),
+    // Optional muted loop at the top of the project page (real footage). When set, the replay above moves
+    // down into its own "3D replay" section. Plays like a clip: only while on screen, not under reduced motion.
+    hero: z.object({ webm: z.string(), mp4: z.string(), poster: z.string(), caption: z.string() }).optional(),
     // Optional short muted loops on the project page ("Clips"): each plays only while on screen (not under
     // prefers-reduced-motion); poster = the still shown until then. Caption = what is visible, nothing more.
     clips: z.array(z.object({
