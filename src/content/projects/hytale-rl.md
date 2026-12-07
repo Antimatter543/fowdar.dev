@@ -7,9 +7,9 @@ technologies: ["Python", "PyTorch", "PPO self-play", "Java (Hytale server plugin
 hasWriteup: true
 comingSoon: "Video coming soon"
 loop:
-  webm: "/videos/hytale-rl/duel-game.webm"
-  mp4: "/videos/hytale-rl/duel-game.mp4"
-  poster: "/videos/hytale-rl/duel-game-poster.webp"
+  webm: "/videos/hytale-rl/duel-melee.webm"
+  mp4: "/videos/hytale-rl/duel-melee.mp4"
+  poster: "/videos/hytale-rl/duel-melee-poster.webp"
 hero:
   webm: "/videos/hytale-rl/brains-live.webm"
   mp4: "/videos/hytale-rl/brains-live.mp4"
@@ -47,13 +47,13 @@ shorts:
     poster: "/images/projects/hytale-rl/short-rkOxV-1AssY.webp"
 tagline: "Beat the game's built-in combat AI 128–0. Then beat me 17–0."
 prints:
-  - src: "/videos/hytale-rl/duel-game-poster.webp"
-    alt: "In-game footage: a dagger agent swings at an archer agent in a hedge arena"
-    caption: "In game · daggers vs bow"
+  - src: "/videos/hytale-rl/duel-melee-poster.webp"
+    alt: "In-game footage: two trained agents trading mace and sword swings in a walled arena"
+    caption: "In game · mace vs sword"
     shape: "wide"
     video:
-      webm: "/videos/hytale-rl/duel-game.webm"
-      mp4: "/videos/hytale-rl/duel-game.mp4"
+      webm: "/videos/hytale-rl/duel-melee.webm"
+      mp4: "/videos/hytale-rl/duel-melee.mp4"
   - src: "/images/projects/hytale-rl/print-sword-bow.webp"
     alt: "Frame from a Short: a sword agent closing in on an archer agent in a grass arena"
     caption: "Swordsman vs archer"
