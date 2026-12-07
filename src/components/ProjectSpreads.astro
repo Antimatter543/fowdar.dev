@@ -29,7 +29,7 @@ const PLAY_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="current
     const layout = prints[0].shape === 'wide' ? 'wide' : 'tall';
     return (
       <article class:list={['spread', { 'spread-flip': i % 2 === 1 }]} id={project.slug}>
-        <div class:list={['cluster', `cluster-${layout}`, `cluster-n${prints.length}`]} data-cluster>
+        <div class:list={['cluster', `cluster-${layout}`, `cluster-n${prints.length}`, { 'cluster-big': layout === 'wide' && d.pile === 'big' }]} data-cluster>
           {prints.map((print, j) => {
             const Slot = main ? 'a' : 'div';
             return (
@@ -195,6 +195,12 @@ const PLAY_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="current
   .cluster-wide .slot-1 { --r: -3deg; left: 0; top: 0; width: 66%; z-index: 1; }
   .cluster-wide .slot-2 { --r: 4deg; left: 59%; top: 19%; width: 40%; z-index: 2; }
   .cluster-wide .slot-3 { --r: 2deg; left: 8%; top: 56%; width: 44%; z-index: 3; }
+
+  /* Big wide lead (`pile: big`): the lead nearly fills the column, the other two lean in under its bottom edge. */
+  .cluster-wide.cluster-big { aspect-ratio: 480 / 520; }
+  .cluster-big .slot-1 { --r: -1.5deg; left: 1%; top: 0; width: 94%; }
+  .cluster-big .slot-2 { --r: 5deg; left: 66%; top: 55%; width: 30%; }
+  .cluster-big .slot-3 { --r: -2.5deg; left: 7%; top: 63%; width: 46%; }
 
   /* Tall lead: portraits fanned like a hand of cards. */
   .cluster-tall .slot-1 { --r: -6deg; left: 0; top: 8%; width: 37%; z-index: 1; }

@@ -57,6 +57,9 @@ const projectsCollection = defineCollection({
       shape: z.enum(['wide', 'tall']).default('tall'),
       video: z.object({ webm: z.string(), mp4: z.string() }).optional(),
     })).min(2).max(3).optional(),
+    // 'big' (wide lead only): the lead print takes ~90 % of the pile width and the other two sit under it, for a
+    // lead whose detail needs the room (hytale-rl's fight + both networks render).
+    pile: z.enum(['big']).optional(),
     // The headline line under the name in the spread: the most interesting facts about the project
     // (falls back to the part of `title` after the dash).
     tagline: z.string().optional(),
