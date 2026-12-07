@@ -58,9 +58,9 @@ prints:
     alt: "Frame from a Short: a sword agent closing in on an archer agent in a grass arena"
     caption: "Swordsman vs archer"
     shape: "tall"
-  - src: "/images/projects/hytale-rl/print-mace.webp"
-    alt: "A mace agent mid-jump slamming a sword agent, captioned jump + mace slam, minus 29 percent"
-    caption: "Mace slam · −29 %"
+  - src: "/images/projects/hytale-rl/print-replay.webp"
+    alt: "Two agents duelling in the 3D replay rebuilt from the game server's per-tick trace, attack arcs shown as gold wedges"
+    caption: "3D replay · server trace"
     shape: "wide"
 links:
   - label: "Watch the fights"
