@@ -1,6 +1,7 @@
 ---
 // The first screen: the living sky behind the name, the line about what he does, and
-// two polaroid prints (valedictory speech, snowboarding) so a face is the first thing seen.
+// three polaroid prints (valedictory speech, a snow selfie, snowboarding) so a face is the first thing seen.
+// The snow selfie was added on 2026-12-11 (Anti asked).
 // The prints moved up from About on 2026-12-02 (Anti asked); the "aka Anti" eyebrow part went too.
 // (The xkcd 137 strip moved to the blog, antimatter543.github.io, on 2026-11-30.)
 ---
@@ -27,6 +28,16 @@
           alt="Yuvraj giving the valedictory speech at a lectern at his University of Queensland graduation"
         />
         <figcaption>Valedictory speech · UQ</figcaption>
+      </figure>
+      <figure class="print print-3">
+        <img
+          src="/images/hero-snow-selfie.webp"
+          width="600"
+          height="750"
+          decoding="async"
+          alt="Yuvraj in a black jacket and red scarf, a selfie on a snowy mountain road"
+        />
+        <figcaption>Up in the snow</figcaption>
       </figure>
       <figure class="print print-2">
         <img
@@ -85,12 +96,12 @@
     animation: rise 1.4s cubic-bezier(0.19, 1, 0.22, 1) both;
   }
 
-  /* ---- Prints: two photos pinned on the sky beside the name ---- */
+  /* ---- Prints: three photos pinned on the sky beside the name ---- */
   .hero-prints {
     --s: 1;
     position: relative;
-    width: calc(432px * var(--s));
-    height: calc(515px * var(--s));
+    width: calc(462px * var(--s));
+    height: calc(575px * var(--s));
   }
 
   /* The frame itself is the global `.print` (Layout.astro); only placement and the slide-in live here. */
@@ -110,10 +121,20 @@
   .print-2 {
     --r: 4deg;
     width: calc(195px * var(--s));
-    top: calc(235px * var(--s));
+    top: calc(298px * var(--s)); /* below the selfie's caption */
     left: calc(236px * var(--s)); /* clears the first print's caption */
     z-index: 2;
-    animation-delay: 0.45s;
+    animation-delay: 0.6s;
+  }
+
+  /* Top right, tucked just behind the speech print's edge. */
+  .print-3 {
+    --r: 5deg;
+    width: calc(188px * var(--s));
+    top: calc(14px * var(--s));
+    left: calc(262px * var(--s));
+    z-index: 0;
+    animation-delay: 0.4s;
   }
 
   .hero-name {
@@ -196,7 +217,7 @@
     .hero-prints { --s: 0.82; }
   }
 
-  /* Stacked: name and line first, the two prints side by side under them. */
+  /* Stacked: name and line first, the three prints side by side under them. */
   @media (max-width: 860px) {
     .hero-inner {
       grid-template-columns: minmax(0, 1fr);
@@ -220,16 +241,22 @@
       left: auto;
       padding: 6px 6px 0;
     }
-    .print-1 { width: min(48%, 200px); }
+    .print-1 { width: min(35%, 190px); z-index: 1; }
+    .print-3 {
+      width: min(30%, 155px);
+      margin-top: 1.1rem;
+      margin-left: 0.15rem;
+    }
     .print-2 {
-      width: min(40%, 165px);
+      width: min(30%, 155px);
       margin-top: 2.25rem;
-      margin-left: -0.2rem;
+      margin-left: 0.15rem;
     }
     .print figcaption {
       font-size: 0.6rem;
       letter-spacing: 0;
-      white-space: nowrap;
+      line-height: 1.3;
+      text-align: center;
       padding: 0.4rem 0 0.5rem;
     }
   }
