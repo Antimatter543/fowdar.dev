@@ -1,6 +1,6 @@
 ---
 title: "Hytale RL – Self-Play PVP Agents"
-description: "Self-play RL agents that duel with swords, axes, maces, daggers, bows and crossbows inside the real Hytale game server. Used PPO + LSTM models & followed alphastar leagues & methods to prevent models getting into a local-optima of pvp-style.  I tore about the game server and optimised it to run 32 arenas, each ~300x faster than real time for training. Trained on my own GTX 1650 Super. The agents destroyed the real game's AI 128–0, and me 9–4."
+description: "Self-play RL agents that duel with swords, axes, maces, daggers, bows and crossbows inside the real Hytale game server. Used PPO + LSTM models & followed alphastar leagues & methods to prevent models getting into a local-optima of pvp-style.  I tore about the game server and optimised it to run 32 arenas, each ~300x faster than real time for training. Trained on my own GTX 1650 Super. The agents destroyed the real game's AI 128–0, and me 8–4."
 image: "/images/projects/hytale-rl.webp"
 imageAlt: "A grid of sixteen simultaneous Hytale sword duels between self-play agents"
 technologies: ["Python", "PyTorch", "PPO self-play", "Java (Hytale server plugin)", "CUDA"]
@@ -45,7 +45,7 @@ shorts:
   - id: "rkOxV-1AssY"
     title: "My Hytale AI survived on 10% HP"
     poster: "/images/projects/hytale-rl/short-rkOxV-1AssY.webp"
-tagline: "RL-trained agents that destroyed the real game's AI 128–0, and me 9–4."
+tagline: "RL-trained agents that destroyed the real game's AI 128–0, and me 8–4."
 pile: "big"
 prints:
   - src: "/videos/hytale-rl/brains-print-poster.webp"
