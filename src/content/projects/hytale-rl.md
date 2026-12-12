@@ -66,6 +66,8 @@ prints:
 links:
   - label: "Watch the fights"
     href: "/projects/hytale-rl"
+  - label: "Play vs the agent"
+    href: "/duel/"
   - label: "Read the report"
     href: "/hytale-rl/"
 tier: "main"
@@ -81,6 +83,8 @@ category: "Reinforcement Learning"
 - Weapons: swords, axes, maces, daggers, bows and crossbows.
 - An early agent beat Hytale's built-in NPC combat AI 128-0; in the first human playtest I lost 4-8 to the agent.
 - A live watch mode lets you spectate the agents from the game client.
+
+**[Play vs the agent](/duel/)** (sort of): the final network, the same weights that fight in the real server, running in your browser tab against you. It is obviously not the real Hytale, and the game looks much better than this bare stand-in: the combat rules are rebuilt in JavaScript and the fighters are capsules. You can also watch two copies fight with both networks drawn live.
 
 **[Read the full report](/hytale-rl/)**: methods, results and what went wrong, written up like a paper (the self-play cycle, seven reward designs the archer gamed, and why a bigger network didn't break the plateau).
 
