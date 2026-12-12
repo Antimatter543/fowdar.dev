@@ -1,6 +1,6 @@
 ---
 title: "Astraedus"
-description: "My agent harness: Claude Code extended with its own GitHub account, file-based memory, 53 hooks, 40 cron jobs and Telegram and Discord inboxes. Since March 2026 it has merged 258 pull requests and ships Nudge releases to Google Play through CI."
+description: "My agent harness: Claude Code extended with its own GitHub account, file-based memory. I built it to be more deterministic and have less probability of completing tasks incorrectly (and built a custom browser MCP that's ~2x more token efficient than claude's extension). Since March 2026 it has merged 258 pull requests and ships Nudge releases to Google Play through CI. Have learnt so much about models here!"
 image: "/images/projects/astraedus.webp"
 imageAlt: "The Astraedus emblem: an ouroboros, a dragon biting its own tail"
 technologies: ["Claude Code", "Hooks", "Python", "Bash", "GitHub Actions"]

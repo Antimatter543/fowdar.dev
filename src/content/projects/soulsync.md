@@ -1,6 +1,6 @@
 ---
 title: "SoulSync – Mood Tracker"
-description: "A mood tracker on Google Play with 100+ installs. Rate your day, tag what you did, and it shows you what actually moves your mood. No account, no cloud: your data never leaves your phone."
+description: "A mood tracker on Google Play with 100+ installs. No analytics of course, and it helps track mood <> activity correlations."
 image: "/images/projects/soulsync-feature.png"
 imageAlt: "SoulSync mood tracker — a private mood tracker, your data never leaves your phone"
 technologies: ["Expo SDK 56", "React Native", "TypeScript", "SQLite", "GitHub Actions", "Android"]

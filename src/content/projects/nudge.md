@@ -1,6 +1,6 @@
 ---
 title: "Nudge – Privacy-First ADHD App Blocker"
-description: "An open-source Android app blocker for ADHD, on Google Play with zero data collection. I work directly with the people who use it: 17 users have filed 37 issues and 3 outside contributors have merged pull requests. Each release is written and tested on a real phone by a coding agent, then shipped by CI."
+description: "An open-source Android app blocker for ADHD, on Google Play with zero data collection, with over 1000 active users. I build & maintain these, and have a few contributors! Each release is written and tested on a real phone by a coding agent, then shipped by CI."
 image: "/images/projects/nudge-feature.png"
 imageAlt: "Nudge — break the scroll, take back your time. A privacy-first Android app blocker."
 technologies: ["Kotlin", "Android", "Room DB", "Accessibility Service", "GPL-3.0"]

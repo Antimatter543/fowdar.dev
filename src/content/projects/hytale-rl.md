@@ -1,6 +1,6 @@
 ---
-title: "Hytale RL – Self-Play Sword-Duel Agents"
-description: "Self-play RL agents that duel with swords, axes, maces, daggers, bows and crossbows inside the real Hytale game server, not a simplified clone. A Java plugin ticks the game about 300x faster than real time, and 793M steps of league self-play were trained on one 4 GB GTX 1650 Super."
+title: "Hytale RL – Self-Play PVP Agents"
+description: "Self-play RL agents that duel with swords, axes, maces, daggers, bows and crossbows inside the real Hytale game server. Used PPO + LSTM models & followed alphastar leagues & methods to prevent models getting into a local-optima of pvp-style.  I tore about the game server and optimised it to run 32 arenas, each ~300x faster than real time for training. Trained on my own GTX 1650 Super."
 image: "/images/projects/hytale-rl.webp"
 imageAlt: "A grid of sixteen simultaneous Hytale sword duels between self-play agents"
 technologies: ["Python", "PyTorch", "PPO self-play", "Java (Hytale server plugin)", "CUDA"]
