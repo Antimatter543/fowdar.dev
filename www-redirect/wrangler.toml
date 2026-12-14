@@ -1,0 +1,7 @@
+# Redirects www.fowdar.dev -> fowdar.dev (Search Console flagged www as a duplicate).
+# Deploy: cd www-redirect && npx wrangler deploy
+name = "fowdar-www-redirect"
+main = "index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+routes = [{ pattern = "www.fowdar.dev/*", zone_name = "fowdar.dev" }]
