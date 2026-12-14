@@ -15,7 +15,7 @@ interface Props {
 const {
   title = "Yuvraj Fowdar | Software Engineer",
   description = "Yuvraj Fowdar (Anti / antiraedus): software engineer building full-stack apps, ML systems and tools for human agency.",
-  image = "/og-image.png",
+  image = "/og-card.png",
   type = "website",
   publishedTime,
   tags = [],
@@ -27,7 +27,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
 // Resolve the OG/Twitter image to an absolute URL against the site origin
 const imageURL = new URL(image, Astro.site).toString();
-const isDefaultImage = image === '/og-image.png';
+const isDefaultImage = image === '/og-card.png';
 ---
 
 <!doctype html>
