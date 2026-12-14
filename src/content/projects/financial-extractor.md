@@ -2,6 +2,7 @@
 title: "Financial Statement Analysis Pipeline"
 description: "GenAI pipeline built for a CommBank case study: it turns tabular financial-statement PDFs into validated CSVs and an AI-written summary report, after benchmarking local and API models for hallucinations."
 image: "/images/projects/financial-extractor-diagram.svg"
+ogImage: "/images/projects/financial-extractor-og.png"
 imageAlt: "Financial extraction pipeline workflow diagram showing PDF processing through GenAI to structured outputs"
 technologies: ["Python", "GenAI", "Gemini API", "PDF Processing", "Data Analysis", "Automation"]
 hasWriteup: true
@@ -14,8 +15,6 @@ startDate: "2025-02-07"
 endDate: "2025-04-01"
 category: "Data Analysis"
 ---
-
-# Financial Document Analysis with GenAI
 
 ## 1. Introduction
 

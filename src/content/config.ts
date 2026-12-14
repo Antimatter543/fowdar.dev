@@ -9,6 +9,9 @@ const projectsCollection = defineCollection({
     description: z.string(),
     image: z.string(),
     imageAlt: z.string(),
+    // Optional social-preview image for the project page when `image` is an SVG
+    // (link previews on LinkedIn/X/Discord don't render SVG).
+    ogImage: z.string().optional(),
     technologies: z.array(z.string()),
     hasWriteup: z.boolean().default(false),
     externalUrl: z.string().url().optional(),

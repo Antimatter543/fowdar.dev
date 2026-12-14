@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import StructuredData from '../../components/StructuredData.astro';
 import { formatProjectDate, getProjectDuration } from '../../utils/projects';
 
 // Generate static paths for all projects
@@ -39,9 +40,42 @@ const clips = entry.data.clips ?? [];
 const shorts = entry.data.shorts ?? [];
 // An odd count lets the first clip span the full width, so the two-column grid never ends on a lone tile.
 const clipsLead = clips.length % 2 === 1;
+
+// Article + breadcrumb JSON-LD: ties each writeup to the Person entity on the home page,
+// so search engines and AI answer engines attribute the project to Yuvraj.
+const pageURL = new URL(`/projects/${entry.slug}/`, Astro.site).toString();
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Article',
+      '@id': `${pageURL}#article`,
+      headline: entry.data.title,
+      description: entry.data.description,
+      image: new URL(entry.data.ogImage ?? entry.data.image, Astro.site).toString(),
+      datePublished: entry.data.startDate.toISOString(),
+      ...(entry.data.endDate && { dateModified: entry.data.endDate.toISOString() }),
+      author: { '@type': 'Person', '@id': 'https://fowdar.dev/#person', name: 'Yuvraj Fowdar', url: 'https://fowdar.dev/' },
+      publisher: { '@id': 'https://fowdar.dev/#person' },
+      isPartOf: { '@id': 'https://fowdar.dev/#website' },
+      mainEntityOfPage: pageURL,
+      keywords: entry.data.technologies.join(', '),
+      ...(entry.data.githubUrl && { codeRepository: entry.data.githubUrl }),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://fowdar.dev/' },
+        { '@type': 'ListItem', position: 2, name: 'Projects', item: 'https://fowdar.dev/projects/' },
+        { '@type': 'ListItem', position: 3, name: entry.data.title, item: pageURL },
+      ],
+    },
+  ],
+};
 ---
 
-<Layout title={`${entry.data.title} | Projects | Yuvraj Fowdar`} description={entry.data.description} image={entry.data.image}>
+<Layout title={`${entry.data.title} | Projects | Yuvraj Fowdar`} description={entry.data.description} image={entry.data.ogImage ?? entry.data.image}>
+  <StructuredData data={structuredData} />
   <main class="project-post">
     <article>
       <div class="post-layout">
