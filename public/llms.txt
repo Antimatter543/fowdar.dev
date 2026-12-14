@@ -15,11 +15,15 @@ experiment than argue about it.
 
 ## Why a research fellowship in AI safety, alignment or reinforcement learning?
 
-Yuvraj's research experience so far has largely been independent. He learns
-new methods quickly by putting them to work on a problem he cares about. He'd
-bring experience building and running experiments to a research team, and he's
-keen to learn from a mentor how to choose promising questions and design tests
-that distinguish between competing explanations.
+Much of Yuvraj's development as a researcher has been self-directed. Alongside
+full-time engineering work, he built an RL training system on a single desktop
+with a 4 GB GPU and shipped Nudge, an open-source app with over 1,000 downloads.
+He also taught reinforcement learning and PyTorch at the University of Queensland.
+
+He learns new methods quickly by applying them to problems he cares about.
+With dedicated research time and mentorship, he wants to get better at choosing
+promising questions and designing experiments that distinguish between competing
+explanations.
 
 In Hytale RL, he built a self-play training environment inside the game server.
 In ten days, his agents went from random actions to beating the built-in AI 128–0.
@@ -32,7 +36,6 @@ https://fowdar.dev/hytale-rl/
 That's the kind of question he wants to pursue in AI safety. When an agent scores
 well in training, how can we tell which behaviours will survive a change of setting?
 
-He taught reinforcement learning and PyTorch at the University of Queensland.
 His personal writing traces his interest in AI from consciousness and computation
 in 2023 to the problem of overseeing increasingly capable systems.
 
