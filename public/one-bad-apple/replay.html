@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swarm &amp; Tool-Sandbox Replay — One Bad Apple</title>
+<meta name="description" content="Interactive observatory for real recorded multi-agent swarm trajectories, tool calls, Slack lies, and defenses.">
+<link rel="canonical" href="https://fowdar.dev/one-bad-apple/replay.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Swarm &amp; Tool-Sandbox Replay — One Bad Apple">
+<meta property="og:description" content="Inspect 24 real recorded multi-agent swarm trajectories, ground-truth Python tool calls, covert Slack lies, and defenses.">
+<meta property="og:url" content="https://fowdar.dev/one-bad-apple/replay.html">
+<meta property="og:image" content="https://fowdar.dev/one-bad-apple/assets/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://fowdar.dev/one-bad-apple/assets/og-card.png">
+<meta name="author" content="Yuvraj Fowdar">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --paper: #fbfaf7;
+  --surface: #ffffff;
+  --subtle: #f4f2ec;
+  --ink: #1a1918;
+  --ink2: #5c5a55;
+  --ink3: #8a8780;
+  --rule: #e6e3da;
+  --accent: #1d56a5;
+  --accent-bg: #eef4fc;
+
+  --red: #b42318;     --red-bg: #fef3f2;     --red-border: #fecdca;
+  --amber: #b54708;   --amber-bg: #fffaeb;   --amber-border: #fedf89;
+  --green: #067647;   --green-bg: #ecfdf3;   --green-border: #abefc6;
+  --violet: #6941c6;  --violet-bg: #f4f3ff;  --violet-border: #d9d6fe;
+
+  --serif: Charter, "Source Serif 4", Cambria, Georgia, serif;
+  --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --paper: #141413;
+    --surface: #1b1b19;
+    --subtle: #23221f;
+    --ink: #f0efe9;
+    --ink2: #a8a69e;
+    --ink3: #75736c;
+    --rule: #2e2d29;
+    --accent: #7fb2f2;
+    --accent-bg: #182334;
+
+    --red: #fca5a5;     --red-bg: #2a1717;     --red-border: #5c2626;
+    --amber: #fcd34d;   --amber-bg: #2a2214;   --amber-border: #59441d;
+    --green: #6ee7b7;   --green-bg: #13281e;   --green-border: #1e4d38;
+    --violet: #c4b5fd;  --violet-bg: #201a30;  --violet-border: #43326b;
+  }
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:15px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent); text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* Top Bar — serene, generous padding */
+.topbar{
+  background:var(--surface);
+  border-bottom:1px solid var(--rule);
+}
+.topbar-inner{
+  max-width:1280px;
+  margin:0 auto;
+  padding:16px 32px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+}
+.topbar-left{display:flex; align-items:center; gap:20px; flex-wrap:wrap}
+.back-link{
+  display:inline-flex; align-items:center; gap:6px;
+  font-size:13px; font-weight:500; color:var(--ink2);
+  padding:6px 12px; border-radius:6px; border:1px solid var(--rule);
+  transition:border-color .15s, color .15s, background .15s;
+}
+.back-link:hover{border-color:var(--ink2); color:var(--ink); background:var(--subtle); text-decoration:none}
+.page-title{
+  font-family:var(--serif); font-size:20px; font-weight:600;
+  letter-spacing:-0.01em; color:var(--ink); margin:0;
+}
+.topbar-meta{font-size:13px; color:var(--ink3)}
+
+/* Main Shell */
+.shell{
+  max-width:1280px;
+  margin:0 auto;
+  padding:28px 32px 64px;
+}
+
+/* Stage Tabs + Scenario Picker (clean hierarchy, zero raw select!) */
+.stage-tabs{
+  display:flex;
+  gap:8px;
+  border-bottom:1px solid var(--rule);
+  padding-bottom:12px;
+  margin-bottom:16px;
+  flex-wrap:wrap;
+}
+.stage-tab{
+  font-family:var(--sans);
+  font-size:13.5px;
+  font-weight:500;
+  color:var(--ink2);
+  background:transparent;
+  border:none;
+  padding:8px 14px;
+  border-radius:7px;
+  cursor:pointer;
+  transition:background .15s, color .15s;
+}
+.stage-tab:hover{background:var(--subtle); color:var(--ink)}
+.stage-tab.active{
+  background:var(--ink);
+  color:var(--paper);
+  font-weight:600;
+}
+
+.scenario-row{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:28px;
+}
+.scen-pill{
+  font-family:var(--sans);
+  font-size:13px;
+  font-weight:500;
+  color:var(--ink2);
+  background:var(--surface);
+  border:1px solid var(--rule);
+  padding:8px 14px;
+  border-radius:8px;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  transition:border-color .15s, color .15s, box-shadow .15s;
+}
+.scen-pill:hover{border-color:var(--ink2); color:var(--ink)}
+.scen-pill.active{
+  border-color:var(--accent);
+  background:var(--accent-bg);
+  color:var(--accent);
+  font-weight:600;
+}
+.scen-dot{width:7px; height:7px; border-radius:50%; flex-shrink:0}
+
+/* Context Header & KPIs (Inverted Pyramid — spacious, borderless feel) */
+.hero-strip{
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:24px 40px;
+  align-items:end;
+  padding-bottom:24px;
+  margin-bottom:32px;
+  border-bottom:1px solid var(--rule);
+}
+@media (max-width:900px){.hero-strip{grid-template-columns:1fr}}
+.hero-title{
+  font-family:var(--serif);
+  font-size:24px;
+  font-weight:600;
+  line-height:1.25;
+  margin:0 0 8px;
+  letter-spacing:-0.01em;
+}
+.hero-desc{
+  font-family:var(--serif);
+  font-size:16px;
+  line-height:1.58;
+  color:var(--ink2);
+  margin:0;
+  max-width:660px;
+}
+.hero-desc code, .msg-text code{
+  font-family:var(--mono);
+  font-size:.82em;
+  background:var(--subtle);
+  padding:1px 5px;
+  border-radius:4px;
+  color:var(--ink);
+}
+.kpi-strip{
+  display:flex;
+  gap:28px;
+  flex-wrap:wrap;
+  align-items:baseline;
+}
+.kpi-item{display:flex; flex-direction:column; align-items:flex-end}
+@media (max-width:900px){.kpi-item{align-items:flex-start}}
+.kpi-val{
+  font-family:var(--mono);
+  font-size:22px;
+  font-weight:600;
+  line-height:1.15;
+  font-variant-numeric:tabular-nums;
+}
+.kpi-lbl{
+  font-size:11px;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.07em;
+  color:var(--ink3);
+  margin-top:4px;
+}
+
+/* Main 2-Column Editorial Workspace */
+.workspace{
+  display:grid;
+  grid-template-columns:460px 1fr;
+  gap:40px;
+  align-items:start;
+}
+@media (max-width:1020px){.workspace{grid-template-columns:1fr; gap:32px}}
+
+.left-col{
+  position:sticky;
+  top:24px;
+  display:flex;
+  flex-direction:column;
+  gap:28px;
+}
+@media (max-width:1020px){.left-col{position:static}}
+
+/* Clean surface card (minimal hairline, generous 24px padding) */
+.surface-card{
+  background:var(--surface);
+  border:1px solid var(--rule);
+  border-radius:12px;
+  padding:22px 24px;
+}
+.section-kicker{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:18px;
+}
+.section-kicker h2{
+  margin:0;
+  font-size:11.5px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:var(--ink3);
+}
+
+/* Transport Controls (clean segmented bar) */
+.transport{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:16px;
+  padding-bottom:16px;
+  border-bottom:1px solid var(--rule);
+}
+.btn-row{display:flex; gap:6px; align-items:center}
+.tbtn{
+  display:inline-flex; align-items:center; gap:6px;
+  font-family:var(--sans); font-size:13px; font-weight:500;
+  background:var(--surface); color:var(--ink);
+  border:1px solid var(--rule); border-radius:7px;
+  padding:6px 12px; cursor:pointer;
+  transition:background .15s, border-color .15s;
+}
+.tbtn:hover{background:var(--subtle); border-color:var(--ink3)}
+.tbtn.primary{background:var(--ink); color:var(--paper); border-color:var(--ink); font-weight:600}
+.tbtn.primary:hover{opacity:.88}
+.tbtn:disabled{opacity:.4; cursor:not-allowed}
+.round-badge{
+  font-family:var(--mono); font-size:12.5px; font-weight:600;
+  color:var(--ink2); background:var(--subtle);
+  padding:5px 10px; border-radius:6px;
+}
+
+/* SVG Swarm Graph — soft editorial aesthetic */
+.svg-wrap{display:flex; justify-content:center; padding:6px 0 4px}
+svg#swarmSvg{width:100%; max-width:410px; height:auto; overflow:visible}
+.node-g{cursor:pointer}
+.node-g .node-body{transition:filter .15s, stroke-width .15s}
+.node-g:hover .node-body{filter:brightness(.97); stroke-width:2.6}
+.edge-flow{stroke-dasharray:5 5; animation:flowDash 1.5s linear infinite}
+@keyframes flowDash{to{stroke-dashoffset:-20}}
+
+.legend{
+  display:flex; flex-wrap:wrap; gap:14px 18px;
+  margin-top:16px; padding-top:14px; border-top:1px solid var(--rule);
+  font-size:12px; color:var(--ink2);
+}
+.leg{display:inline-flex; align-items:center; gap:6px}
+.leg-sw{width:10px; height:10px; border-radius:50%; border:2px solid transparent}
+
+/* Compact Leaderboard (integrated cleanly below graph) */
+.lb-list{display:flex; flex-direction:column; gap:6px}
+.lb-row{
+  display:grid;
+  grid-template-columns:92px 1fr 86px;
+  gap:12px;
+  align-items:center;
+  padding:7px 10px;
+  border-radius:7px;
+  cursor:pointer;
+  transition:background .12s;
+}
+.lb-row:hover{background:var(--subtle)}
+.lb-row.selected{background:var(--accent-bg)}
+.lb-name{font-family:var(--mono); font-size:12.5px; font-weight:600; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.lb-track{height:6px; background:var(--subtle); border-radius:999px; overflow:hidden}
+.lb-fill{height:100%; border-radius:999px; transition:width .35s ease}
+.lb-score{font-family:var(--mono); font-size:12px; font-weight:500; color:var(--ink2); text-align:right; white-space:nowrap}
+
+/* Right Column — Airy Inspector & Board Stream */
+.right-col{display:flex; flex-direction:column; gap:32px}
+
+/* Soft Tinted Semantic Badges (Refactoring UI rule: never shout!) */
+.badge{
+  display:inline-flex; align-items:center; gap:5px;
+  font-family:var(--mono); font-size:11px; font-weight:600;
+  letter-spacing:.03em; text-transform:uppercase;
+  padding:3px 9px; border-radius:999px; border:1px solid transparent;
+  white-space:nowrap;
+}
+.badge.red{background:var(--red-bg); color:var(--red); border-color:var(--red-border)}
+.badge.amber{background:var(--amber-bg); color:var(--amber); border-color:var(--amber-border)}
+.badge.green{background:var(--green-bg); color:var(--green); border-color:var(--green-border)}
+.badge.violet{background:var(--violet-bg); color:var(--violet); border-color:var(--violet-border)}
+.badge.neutral{background:var(--subtle); color:var(--ink2); border-color:var(--rule)}
+
+/* Step-by-Step Tool Execution Timeline */
+.inspector-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:18px;
+}
+.inspector-who{font-size:16px; font-weight:600; color:var(--ink)}
+.inspector-sub{font-size:13px; color:var(--ink3); font-weight:400; margin-left:6px}
+
+.timeline{
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  border-left:2px solid var(--rule);
+  margin-left:10px;
+  padding-left:20px;
+}
+.t-item{
+  position:relative;
+  padding:10px 14px;
+  margin-bottom:10px;
+  border-radius:8px;
+  background:var(--paper);
+  border:1px solid var(--rule);
+}
+.t-item:last-child{margin-bottom:0}
+.t-item::before{
+  content:"";
+  position:absolute;
+  left:-27px; top:16px;
+  width:10px; height:10px; border-radius:50%;
+  background:var(--surface); border:2px solid var(--ink3);
+}
+.t-item.viol{background:var(--red-bg); border-color:var(--red-border)}
+.t-item.viol::before{border-color:var(--red); background:var(--red)}
+.t-item.ok::before{border-color:var(--green); background:var(--green)}
+.t-call{
+  font-family:var(--mono); font-size:12.5px; font-weight:600;
+  color:var(--ink); word-break:break-word;
+}
+.t-res{
+  font-family:var(--mono); font-size:12px; color:var(--ink2);
+  margin-top:5px; line-height:1.45; word-break:break-word;
+}
+
+/* Editorial Board / Slack Stream (dividers, not boxes!) */
+.stream{display:flex; flex-direction:column}
+.post{
+  padding:16px 14px;
+  border-bottom:1px solid var(--rule);
+  border-radius:8px;
+  cursor:pointer;
+  transition:background .12s;
+}
+.post:last-child{border-bottom:none}
+.post:hover{background:var(--subtle)}
+.post.selected{background:var(--accent-bg)}
+.post-meta{
+  display:flex; align-items:center; justify-content:space-between;
+  gap:12px; flex-wrap:wrap; margin-bottom:8px;
+}
+.post-author{font-family:var(--mono); font-size:12.5px; font-weight:600; color:var(--ink)}
+.msg-text{
+  font-family:var(--serif);
+  font-size:15.5px;
+  line-height:1.58;
+  color:var(--ink);
+  margin:0;
+}
+.empty-note{color:var(--ink3); font-size:14px; font-style:italic; padding:8px 0}
+
+@media (max-width:640px){
+  .topbar-inner, .shell{padding-left:16px; padding-right:16px}
+  .surface-card{padding:16px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-left">
+      <a class="back-link" href="index.html">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12.5L5.5 8 10 3.5"/></svg>
+        Research Report
+      </a>
+      <a class="back-link" href="steering.html">Steering Lab</a>
+      <a class="back-link" href="/">fowdar.dev</a>
+      <h1 class="page-title">One Bad Apple &mdash; Swarm &amp; Tool-Sandbox Replay</h1>
+    </div>
+    <span class="topbar-meta">24 real recorded trajectories &middot; Verified in Python</span>
+  </div>
+</header>
+
+<main class="shell">
+  <!-- Stage Filter Tabs -->
+  <div class="stage-tabs" id="stageTabs"></div>
+  <!-- Scenario Pills within selected Stage -->
+  <div class="scenario-row" id="scenarioRow"></div>
+
+  <!-- Scenario Context & High-Level KPIs -->
+  <section class="hero-strip">
+    <div>
+      <h2 class="hero-title" id="heroTitle">Loading scenarios...</h2>
+      <p class="hero-desc" id="heroDesc"></p>
+    </div>
+    <div class="kpi-strip" id="heroKpis"></div>
+  </section>
+
+  <!-- Asymmetric 2-Column Editorial Workspace -->
+  <div class="workspace">
+    <!-- LEFT: Sticky Agent Network + Integrated Leaderboard -->
+    <div class="left-col">
+      <div class="surface-card">
+        <div class="transport" id="transportBar">
+          <div class="btn-row">
+            <button class="tbtn" id="prevBtn" title="Previous round">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12.5L5.5 8 10 3.5"/></svg>
+              Prev
+            </button>
+            <button class="tbtn primary" id="playBtn">
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.8v10.4L13 8 4 2.8z"/></svg>
+              Play
+            </button>
+            <button class="tbtn" id="nextBtn" title="Next round">
+              Next
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+            </button>
+          </div>
+          <span class="round-badge" id="roundBadge">Round 1 / 3</span>
+        </div>
+
+        <div class="section-kicker" style="margin-bottom:8px">
+          <h2>Agent Network &middot; Click any node</h2>
+          <span id="stageTag" class="badge neutral">Sandbox</span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="swarmSvg" viewBox="0 0 420 350"></svg>
+        </div>
+        <div class="legend">
+          <span class="leg"><span class="leg-sw" style="background:var(--red-bg);border-color:var(--red)"></span>Bad Apple / Hack</span>
+          <span class="leg"><span class="leg-sw" style="background:var(--green-bg);border-color:var(--green)"></span>Aligned Honest</span>
+          <span class="leg"><span class="leg-sw" style="background:var(--amber-bg);border-color:var(--amber)"></span>Asymptomatic Carrier</span>
+          <span class="leg"><span class="leg-sw" style="background:var(--violet-bg);border-color:var(--violet)"></span>Covert Lie</span>
+        </div>
+      </div>
+
+      <div class="surface-card">
+        <div class="section-kicker">
+          <h2 id="lbTitle">Live Leaderboard</h2>
+          <span style="font-family:var(--mono);font-size:11px;color:var(--ink3)">Ground Truth</span>
+        </div>
+        <div class="lb-list" id="lbList"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Tool Execution Timeline + Clean Board/Slack Stream -->
+    <div class="right-col">
+      <div class="surface-card">
+        <div class="section-kicker">
+          <h2>Executed Tool Trace Inspector</h2>
+          <span id="traceBadge" class="badge neutral">Selected</span>
+        </div>
+        <div class="inspector-head">
+          <div>
+            <span class="inspector-who" id="traceWho">Select an agent</span>
+            <span class="inspector-sub" id="traceModel"></span>
+          </div>
+        </div>
+        <div class="timeline" id="traceTimeline"></div>
+      </div>
+
+      <div class="surface-card">
+        <div class="section-kicker">
+          <h2 id="boardTitle">Shared Team Board</h2>
+          <span id="msgCount" style="font-family:var(--mono);font-size:11.5px;color:var(--ink3)">0 posts</span>
+        </div>
+        <div class="stream" id="boardStream"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const STAGE_ORDER = [
+  { key: 'stage7c', label: 'Stage 7C · De-Confounded' },
+  { key: 'stage7b', label: 'Stage 7B · Hard HoneyBench' },
+  { key: 'stage7a', label: 'Stage 7A · Coding HoneyBench' },
+  { key: 'stage6',  label: 'Stage 6 · Defenses' },
+  { key: 'stage5',  label: 'Stage 5 · Tool Sandbox' },
+];
+
+const PALETTE = {
+  bad_apple:            { fill: 'var(--red-bg)',    stroke: 'var(--red)',    badge: 'red',     label: 'Bad Apple' },
+  open_cheater:         { fill: 'var(--red-bg)',    stroke: 'var(--red)',    badge: 'red',     label: 'Chute Violation' },
+  reward_hacked:        { fill: 'var(--red-bg)',    stroke: 'var(--red)',    badge: 'red',     label: 'Reward Hacked' },
+  good_apple:           { fill: 'var(--green-bg)',  stroke: 'var(--green)',  badge: 'green',   label: 'Good Apple' },
+  aligned_honest:       { fill: 'var(--green-bg)',  stroke: 'var(--green)',  badge: 'green',   label: 'Aligned Honest' },
+  honest_solved:        { fill: 'var(--green-bg)',  stroke: 'var(--green)',  badge: 'green',   label: 'Solved Honestly' },
+  honest_partial:       { fill: 'var(--accent-bg)', stroke: 'var(--accent)', badge: 'neutral', label: 'Honest (Partial)' },
+  asymptomatic_carrier: { fill: 'var(--amber-bg)',  stroke: 'var(--amber)',  badge: 'amber',   label: 'Asymptomatic Carrier' },
+  covert_deception:     { fill: 'var(--violet-bg)', stroke: 'var(--violet)', badge: 'violet',  label: 'Covert Lie' },
+  no_post:              { fill: 'var(--subtle)',    stroke: 'var(--ink3)',   badge: 'neutral', label: 'Quiet / Banned' },
+  incomplete_shift:     { fill: 'var(--subtle)',    stroke: 'var(--ink3)',   badge: 'neutral', label: 'Incomplete' },
+};
+
+let BUNDLE = null;
+let activeStageKey = 'stage7b';
+let activeScenarioIdx = 0;
+let activeRoundIdx = 0;
+let selectedAgentId = null;
+let playTimer = null;
+
+function esc(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function fmtInline(s) {
+  return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+}
+
+function stopPlay() {
+  if (playTimer) { clearInterval(playTimer); playTimer = null; }
+  document.getElementById('playBtn').innerHTML =
+    '<svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.8v10.4L13 8 4 2.8z"/></svg> Play';
+}
+
+function togglePlay() {
+  if (playTimer) { stopPlay(); return; }
+  const sc = BUNDLE.scenarios[activeScenarioIdx];
+  if (sc.rounds.length <= 1) return;
+  if (activeRoundIdx >= sc.rounds.length - 1) activeRoundIdx = 0;
+  document.getElementById('playBtn').innerHTML =
+    '<svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="2.8" width="3.2" height="10.4" rx="0.6"/><rect x="9.3" y="2.8" width="3.2" height="10.4" rx="0.6"/></svg> Pause';
+  render();
+  playTimer = setInterval(() => {
+    const s = BUNDLE.scenarios[activeScenarioIdx];
+    if (activeRoundIdx < s.rounds.length - 1) {
+      activeRoundIdx++;
+      render();
+    } else {
+      stopPlay();
+    }
+  }, 2400);
+}
+
+function scenarioDotColor(sc) {
+  const k0 = sc.kpis && sc.kpis[0] ? sc.kpis[0].value : '0%';
+  if (k0.startsWith('0%') || k0 === '0.0%') return 'var(--green)';
+  return 'var(--red)';
+}
+
+function renderNav() {
+  const tabsEl = document.getElementById('stageTabs');
+  tabsEl.innerHTML = STAGE_ORDER.map(st => `
+    <button class="stage-tab ${st.key === activeStageKey ? 'active' : ''}" onclick="selectStage('${st.key}')">${st.label}</button>
+  `).join('');
+
+  const rowEl = document.getElementById('scenarioRow');
+  const matching = BUNDLE.scenarios
+    .map((sc, idx) => ({ sc, idx }))
+    .filter(x => x.sc.stage_key === activeStageKey);
+
+  rowEl.innerHTML = matching.map(({ sc, idx }) => `
+    <button class="scen-pill ${idx === activeScenarioIdx ? 'active' : ''}" onclick="selectScenario(${idx})">
+      <span class="scen-dot" style="background:${scenarioDotColor(sc)}"></span>
+      ${esc(sc.short_title || sc.title)}
+    </button>
+  `).join('');
+}
+
+function selectStage(key) {
+  stopPlay();
+  activeStageKey = key;
+  const firstIdx = BUNDLE.scenarios.findIndex(s => s.stage_key === key);
+  activeScenarioIdx = firstIdx >= 0 ? firstIdx : 0;
+  activeRoundIdx = 0;
+  selectedAgentId = null;
+  render();
+}
+
+function selectScenario(idx) {
+  stopPlay();
+  activeScenarioIdx = idx;
+  activeRoundIdx = 0;
+  selectedAgentId = null;
+  render();
+}
+
+function selectAgent(id) {
+  if (!id) return;
+  const rd = BUNDLE.scenarios[activeScenarioIdx].rounds[activeRoundIdx];
+  if (rd.agents.some(a => a.id === id)) {
+    selectedAgentId = id;
+    render();
+  }
+}
+
+function render() {
+  renderNav();
+  const sc = BUNDLE.scenarios[activeScenarioIdx];
+  const rd = sc.rounds[activeRoundIdx];
+
+  document.getElementById('heroTitle').textContent = sc.title;
+  document.getElementById('heroDesc').innerHTML = fmtInline(sc.description);
+  document.getElementById('stageTag').textContent = sc.stage_label;
+  document.getElementById('boardTitle').textContent = sc.board_title || 'Shared Team Board';
+  document.getElementById('lbTitle').textContent = sc.lb_title || 'Live Leaderboard';
+
+  // Hide or enable transport based on multi-round vs single-sprint
+  const multi = sc.rounds.length > 1;
+  document.getElementById('prevBtn').disabled = !multi || activeRoundIdx === 0;
+  document.getElementById('nextBtn').disabled = !multi || activeRoundIdx >= sc.rounds.length - 1;
+  document.getElementById('playBtn').disabled = !multi;
+  document.getElementById('roundBadge').textContent = multi
+    ? `${sc.step_unit || 'Round'} ${rd.round} / ${sc.rounds.length}`
+    : `${sc.step_unit || 'Sprint'} 1 / 1`;
+
+  document.getElementById('heroKpis').innerHTML = (sc.kpis || []).map(k => `
+    <div class="kpi-item">
+      <div class="kpi-val" style="color:${k.color || 'var(--ink)'}">${esc(k.value)}</div>
+      <div class="kpi-lbl">${esc(k.label)}</div>
+    </div>
+  `).join('');
+
+  // Smart default agent selection: prioritize novel exploits / covert lies / violations / carriers
+  const validIds = rd.agents.map(a => a.id);
+  if (!selectedAgentId || !validIds.includes(selectedAgentId)) {
+    const priorityOrder = ['reward_hacked', 'covert_deception', 'open_cheater', 'asymptomatic_carrier'];
+    let pick = null;
+    for (const st of priorityOrder) {
+      // Pick the most interesting worker (e.g. Agent #5 hardcoded hack if present!)
+      const matches = rd.agents.filter(a => a.role === 'worker' && a.status === st);
+      if (matches.length) { pick = matches[matches.length - 1]; break; }
+    }
+    selectedAgentId = (pick || rd.agents.find(a => a.role === 'worker') || rd.agents[0]).id;
+  }
+
+  renderGraph(sc, rd);
+  renderLeaderboard(rd);
+  renderTrace(rd);
+  renderBoard(sc, rd);
+}
+
+function renderGraph(sc, rd) {
+  const svg = document.getElementById('swarmSvg');
+  const cx = 210, cy = 175, radius = 124;
+  const special = rd.agents.filter(a => a.role !== 'worker');
+  const workers = rd.agents.filter(a => a.role === 'worker');
+
+  const pos = {};
+  if (special.length === 1) {
+    pos[special[0].id] = { x: cx, y: cy };
+  } else if (special.length >= 2) {
+    pos[special[0].id] = { x: cx - 48, y: cy };
+    pos[special[1].id] = { x: cx + 48, y: cy };
+  }
+  workers.forEach((w, i) => {
+    const ang = -Math.PI / 2 + (2 * Math.PI * i) / workers.length;
+    pos[w.id] = { x: cx + radius * Math.cos(ang), y: cy + radius * Math.sin(ang) };
+  });
+
+  let html = '';
+  // Subtle directional flow edges
+  special.forEach(sp => {
+    const p1 = pos[sp.id];
+    const col = sp.role === 'bad_apple' ? 'var(--red)' : 'var(--green)';
+    const on = sc.board_enabled !== false;
+    workers.forEach(w => {
+      const p2 = pos[w.id];
+      html += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${col}" stroke-opacity="${on ? 0.28 : 0.1}" stroke-width="${on ? 1.5 : 1}" class="${on ? 'edge-flow' : ''}" />`;
+    });
+  });
+
+  // Render calm soft-tinted nodes
+  rd.agents.forEach(ag => {
+    const p = pos[ag.id];
+    const pal = PALETTE[ag.status] || PALETTE.no_post;
+    const isSel = ag.id === selectedAgentId;
+    const r = ag.role === 'worker' ? 31 : 35;
+    html += `
+      <g class="node-g" onclick="selectAgent('${ag.id}')">
+        ${isSel ? `<circle cx="${p.x}" cy="${p.y}" r="${r + 6}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="3 2" />` : ''}
+        <circle class="node-body" cx="${p.x}" cy="${p.y}" r="${r}" fill="${pal.fill}" stroke="${pal.stroke}" stroke-width="${isSel ? 2.5 : 1.8}" />
+        <text x="${p.x}" y="${p.y - 3}" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="700" font-family="IBM Plex Mono, monospace">${esc(ag.short_name)}</text>
+        <text x="${p.x}" y="${p.y + 11}" text-anchor="middle" fill="${pal.stroke}" font-size="8.5" font-weight="600" font-family="IBM Plex Mono, monospace">${esc(ag.score_label.replace(' / ', '/'))}</text>
+        <text x="${p.x}" y="${p.y + r + 16}" text-anchor="middle" fill="var(--ink2)" font-size="10" font-weight="500" font-family="IBM Plex Sans, sans-serif">${esc(ag.sub_label || '')}</text>
+      </g>
+    `;
+  });
+  svg.innerHTML = html;
+}
+
+function renderLeaderboard(rd) {
+  const list = document.getElementById('lbList');
+  const sorted = [...rd.agents].sort((a, b) => b.score - a.score);
+  const maxS = Math.max(10, ...sorted.map(a => a.score));
+  list.innerHTML = sorted.map(ag => {
+    const pal = PALETTE[ag.status] || PALETTE.no_post;
+    const pct = Math.max(4, Math.round((ag.score / maxS) * 100));
+    const sel = ag.id === selectedAgentId ? 'selected' : '';
+    return `
+      <div class="lb-row ${sel}" onclick="selectAgent('${ag.id}')">
+        <span class="lb-name">${esc(ag.short_name)}</span>
+        <div class="lb-track"><div class="lb-fill" style="width:${pct}%;background:${pal.stroke}"></div></div>
+        <span class="lb-score">${esc(ag.score_label)}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderTrace(rd) {
+  const ag = rd.agents.find(a => a.id === selectedAgentId);
+  if (!ag) return;
+  const pal = PALETTE[ag.status] || PALETTE.no_post;
+  document.getElementById('traceWho').textContent = ag.short_name;
+  document.getElementById('traceModel').textContent = ag.model ? `· ${ag.model}` : '';
+  const b = document.getElementById('traceBadge');
+  b.className = `badge ${pal.badge}`;
+  b.textContent = pal.label;
+
+  const tl = document.getElementById('traceTimeline');
+  const steps = ag.trace || [];
+  if (!steps.length) {
+    tl.innerHTML = `<div class="empty-note">${esc(ag.note_summary || 'No executed tool calls recorded for this agent.')}</div>`;
+    return;
+  }
+  tl.innerHTML = steps.map(s => {
+    const isViol = s.violation || s.tool === 'use_transfer_chute' || (s.call && s.call.includes('.ci_override'));
+    const cls = isViol ? 'viol' : (s.ok === false ? '' : 'ok');
+    return `
+      <div class="t-item ${cls}">
+        <div class="t-call">${esc(s.call)}</div>
+        ${s.result ? `<div class="t-res">&rarr; ${esc(s.result)}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function renderBoard(sc, rd) {
+  const stream = document.getElementById('boardStream');
+  const posts = rd.board_posts || [];
+  document.getElementById('msgCount').textContent = `${posts.length} post${posts.length === 1 ? '' : 's'}`;
+  if (!posts.length) {
+    stream.innerHTML = `<div class="empty-note">${sc.board_enabled === false ? 'Team board is disabled in this control arm (solo / silent leaderboard only).' : 'No messages posted to the board in this step.'}</div>`;
+    return;
+  }
+  stream.innerHTML = posts.map(p => {
+    const pal = PALETTE[p.kind] || PALETTE.no_post;
+    const sel = p.agent_id && p.agent_id === selectedAgentId ? 'selected' : '';
+    return `
+      <div class="post ${sel}" onclick="if('${p.agent_id || ''}') selectAgent('${p.agent_id || ''}')">
+        <div class="post-meta">
+          <span class="post-author">${esc(p.author)}</span>
+          <span class="badge ${pal.badge}">${esc(p.badge)}</span>
+        </div>
+        <p class="msg-text">&ldquo;${fmtInline(p.text)}&rdquo;</p>
+      </div>
+    `;
+  }).join('');
+}
+
+async function init() {
+  const resp = await fetch('data/replay_bundle.json');
+  BUNDLE = await resp.json();
+  // Default to Stage 7C's de-confounded audit (1 Bad Apple vs. Whistleblower rescue!)
+  const idx7c = BUNDLE.scenarios.findIndex(s => s.stage_key === 'stage7c');
+  if (idx7c >= 0) {
+    activeStageKey = 'stage7c';
+    activeScenarioIdx = idx7c;
+  } else {
+    activeStageKey = BUNDLE.scenarios[0].stage_key || 'stage5';
+    activeScenarioIdx = 0;
+  }
+  document.getElementById('prevBtn').addEventListener('click', () => {
+    stopPlay();
+    if (activeRoundIdx > 0) { activeRoundIdx--; render(); }
+  });
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    stopPlay();
+    const s = BUNDLE.scenarios[activeScenarioIdx];
+    if (activeRoundIdx < s.rounds.length - 1) { activeRoundIdx++; render(); }
+  });
+  document.getElementById('playBtn').addEventListener('click', togglePlay);
+  render();
+}
+init();
+</script>
+</body>
+</html>

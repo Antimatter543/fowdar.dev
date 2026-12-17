@@ -33,7 +33,7 @@ links:
   - label: "Source"
     href: "https://github.com/astraedus/nudge"
 tier: "main"
-order: 2
+order: 3
 status: "completed"
 startDate: "2026-07-05"
 category: "Mobile App"

@@ -9,7 +9,7 @@ externalUrl: "https://github.com/Antimatter543/karpathy-NN-lectures"
 githubUrl: "https://github.com/Antimatter543/karpathy-NN-lectures"
 preview: "/images/projects/peek/karpathy-nn-lectures.webp"
 tier: "main"
-order: 5
+order: 7
 status: "completed"
 startDate: "2023-02-22"
 category: "Machine Learning"

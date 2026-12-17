@@ -30,7 +30,7 @@ links:
   - label: "Research note"
     href: "https://doi.org/10.5281/zenodo.24819951"
 tier: "main"
-order: 3
+order: 4
 status: "in-progress"
 startDate: "2026-11-09"
 category: "Astronomy"

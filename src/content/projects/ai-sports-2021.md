@@ -8,7 +8,7 @@ hasWriteup: false
 externalUrl: "https://antimatter543.github.io/blog/2021-05-03-first-hackathon"
 preview: "/images/projects/peek/ai-sports-2021.webp"
 tier: "main"
-order: 12
+order: 14
 status: "completed"
 startDate: "2021-09-01"
 category: "AI & Game Development"

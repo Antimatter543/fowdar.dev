@@ -26,7 +26,7 @@ links:
   - label: "github.com/astraedus"
     href: "https://github.com/astraedus"
 tier: "main"
-order: 4
+order: 5
 status: "in-progress"
 startDate: "2026-02-28"
 category: "Agent Harness"

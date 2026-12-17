@@ -18,7 +18,7 @@ links:
   - label: "Source"
     href: "https://github.com/Antimatter543/mood-tracker"
 tier: "main"
-order: 6
+order: 8
 status: "completed"
 startDate: "2025-03-24"
 category: "Mobile App"

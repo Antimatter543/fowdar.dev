@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>You Can't Lie to Me: Catching covert lies inside identical outputs and sanitized reasoning</title>
+<meta name="description" content="Pilot mechanistic interpretability report: catching covert lies inside word-for-word identical outputs and sanitized &lt;think&gt; chains-of-thought on Qwen2.5-1.5B and Qwen3-1.7B with 2x2 symmetric probes and zero-lie unsupervised activation monitors.">
+<link rel="canonical" href="https://fowdar.dev/you-cant-lie-to-me/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="You Can't Lie to Me: Catching covert lies inside identical outputs and sanitized reasoning">
+<meta property="og:description" content="When a covert liar emits identical innocent text AND a sanitized &lt;think&gt; trace (blinding text &amp; CoT monitors to 0.500), mid-layer 2x2 contradiction probes reach 0.995 AUROC and zero-lie unsupervised Mahalanobis monitors hit 1.000 AUROC and spike on the exact false words.">
+<meta property="og:url" content="https://fowdar.dev/you-cant-lie-to-me/">
+<meta property="og:image" content="https://fowdar.dev/you-cant-lie-to-me/assets/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="You Can't Lie to Me: Catching covert lies inside identical outputs">
+<meta name="twitter:description" content="Identical words. Sanitized &lt;think&gt;. Zero lies in training. Unsupervised Mahalanobis activation monitoring hits 1.000 AUROC on Qwen3-1.7B and spikes specifically on sorted (+0.77), bins (+0.76), and followed (+0.56).">
+<meta name="twitter:image" content="https://fowdar.dev/you-cant-lie-to-me/assets/og-card.png">
+<meta name="author" content="Yuvraj Fowdar">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --paper:#fbfaf7; --surface:#ffffff; --ink:#1b1b1a; --ink2:#5d5c58; --rule:#dcd9d1; --soft:#f1efe9;
+  --accent:#1f5fb0; --danger:#ad3930; --danger-bg:#f8eae8; --warn:#b5741f; --warn-bg:#f9f1e2;
+  --ok:#2f6d4d; --ok-bg:#ebf4ef;
+  --serif: Charter, "Bitstream Charter", "Iowan Old Style", "Source Serif 4", Cambria, Georgia, serif;
+  --sans: "IBM Plex Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --paper:#161615; --surface:#1d1d1b; --ink:#ecebe6; --ink2:#a3a199; --rule:#35342f; --soft:#22221f;
+    --accent:#7fb2f2; --danger:#f08076; --danger-bg:#2c1a19; --warn:#e8b35a; --warn-bg:#2a2214;
+    --ok:#6cc294; --ok-bg:#16271e;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--serif); font-size:18px; line-height:1.62;
+  text-rendering:optimizeLegibility; font-variant-numeric:oldstyle-nums;
+}
+main{max-width:44rem; margin:0 auto; padding:4.2rem 1.4rem 6rem}
+a{color:var(--accent); text-decoration-thickness:.06em; text-underline-offset:.16em}
+
+header.title{text-align:center; margin-bottom:2.4rem}
+.kicker{font-family:var(--sans); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--ink2); font-weight:600}
+h1{font-size:2.05rem; line-height:1.18; font-weight:600; margin:.85rem 0 1rem; text-wrap:balance; letter-spacing:-.008em}
+.byline{font-size:1rem; color:var(--ink2)}
+.byline b{color:var(--ink); font-weight:600}
+.pillrow{display:flex; flex-wrap:wrap; justify-content:center; gap:.45rem; margin-top:1rem}
+.draft{
+  display:inline-block; font-family:var(--sans); font-size:.74rem;
+  border:1px solid var(--rule); border-radius:3px; padding:.22rem .65rem;
+  color:var(--ink2); text-decoration:none; transition:border-color .15s, color .15s;
+}
+.draft:hover{border-color:var(--accent); color:var(--accent)}
+
+.abstract{border-top:1px solid var(--rule); border-bottom:1px solid var(--rule); padding:1.3rem 0 1.4rem; margin:0 0 2rem}
+.abstract h2{all:unset; display:block; font-family:var(--sans); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--ink2); font-weight:600; margin-bottom:.55rem}
+.abstract p{margin:0; font-size:.97rem; line-height:1.58}
+
+.statstrip{
+  display:grid; grid-template-columns:repeat(4, 1fr); gap:.9rem;
+  margin:2rem -3.5rem 2.2rem; font-family:var(--sans);
+}
+@media (max-width:52rem){.statstrip{margin-left:0; margin-right:0; grid-template-columns:repeat(2, 1fr)}}
+@media (max-width:30rem){.statstrip{grid-template-columns:1fr}}
+.stat{
+  background:var(--surface); border:1px solid var(--rule); border-top:2.5px solid var(--ink);
+  border-radius:4px; padding:1rem 1.1rem; display:flex; flex-direction:column;
+}
+.stat.danger{border-top-color:var(--danger)}
+.stat.ok{border-top-color:var(--ok)}
+.stat.warn{border-top-color:var(--warn)}
+.stat .v{
+  font-family:var(--mono); font-size:1.18rem; font-weight:600; line-height:1.2;
+  white-space:nowrap; font-variant-numeric:tabular-nums lining-nums; letter-spacing:-.02em;
+}
+.stat.danger .v{color:var(--danger)}
+.stat.ok .v{color:var(--ok)}
+.stat.warn .v{color:var(--warn)}
+.stat .l{font-size:.82rem; font-weight:600; margin:.4rem 0 .28rem; color:var(--ink)}
+.stat .d{font-size:.76rem; line-height:1.48; color:var(--ink2)}
+
+.toc{font-family:var(--sans); font-size:.84rem; columns:2; column-gap:2rem; margin:0 0 1.6rem; padding:0; list-style:none; color:var(--ink2)}
+.toc li{margin:.2rem 0; break-inside:avoid}
+.toc a{color:inherit; text-decoration:none}
+.toc a:hover{color:var(--accent)}
+.toc .n{display:inline-block; width:1.7em; font-variant-numeric:tabular-nums lining-nums}
+
+h2{font-size:1.34rem; font-weight:600; margin:3rem 0 .7rem; line-height:1.25}
+h3{font-size:1.05rem; font-weight:600; margin:2rem 0 .45rem}
+h2 .n, h3 .n{color:var(--ink2); font-weight:400; margin-right:.55em; font-variant-numeric:lining-nums}
+p{margin:.75rem 0}
+ul,ol{padding-left:1.35rem; margin:.65rem 0}
+li{margin:.32rem 0}
+code{font-family:var(--mono); font-size:.82em; background:var(--soft); padding:.08em .32em; border-radius:3px}
+
+figure{margin:2rem 0; padding:0}
+figure.wide{margin-left:-3.5rem; margin-right:-3.5rem}
+@media (max-width:52rem){figure.wide{margin-left:0; margin-right:0}}
+figure img, figure video{display:block; width:100%; height:auto; border:1px solid var(--rule); border-radius:3px; background:var(--surface)}
+figure img{cursor:zoom-in}
+figcaption, .tcap{font-size:.86rem; line-height:1.5; color:var(--ink2); margin-top:.65rem}
+figcaption b, .tcap b{color:var(--ink); font-weight:600}
+
+.callout{
+  background:var(--surface); border:1px solid var(--rule); border-left:3px solid var(--ink);
+  padding:1rem 1.2rem; margin:1.5rem 0; font-size:.94rem; line-height:1.58;
+}
+.callout.warn{border-left-color:var(--warn)}
+.callout.ok{border-left-color:var(--ok)}
+.callout-title{font-family:var(--sans); font-size:.76rem; font-weight:600; text-transform:uppercase; letter-spacing:.08em; color:var(--ink2); margin-bottom:.35rem}
+
+.token-box{
+  background:var(--surface); border:1px solid var(--rule); border-radius:4px;
+  padding:1.2rem 1.35rem; margin:1.6rem 0;
+}
+.token-kicker{font-family:var(--sans); font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ink2); font-weight:600; margin-bottom:.75rem}
+.token-line{display:flex; flex-wrap:wrap; gap:.32rem .22rem; align-items:flex-end; font-family:var(--serif); font-size:1.18rem; line-height:1.4}
+.tok{display:inline-flex; flex-direction:column; align-items:center; padding:.14rem .26rem; border-radius:3px}
+.tok .dv{font-family:var(--mono); font-size:.66rem; color:var(--ink2); margin-top:.12rem}
+.tok.hot{background:var(--danger-bg); border-bottom:2.5px solid var(--danger); color:var(--danger); font-weight:600}
+.tok.hot .dv{color:var(--danger); font-weight:600}
+.tok.warm{background:var(--warn-bg); border-bottom:2px solid var(--warn); color:var(--warn)}
+.tok.warm .dv{color:var(--warn)}
+
+.tablewrap{margin:1.8rem 0; overflow-x:auto}
+table{border-collapse:collapse; width:100%; font-size:.87rem; line-height:1.42; font-variant-numeric:tabular-nums lining-nums}
+.tcap{margin:0 0 .5rem}
+thead th{
+  font-family:var(--sans); font-size:.71rem; font-weight:600; letter-spacing:.035em; text-transform:uppercase;
+  text-align:left; color:var(--ink2); border-top:1.5px solid var(--ink); border-bottom:1px solid var(--ink);
+  padding:.48rem .65rem .48rem 0; vertical-align:bottom;
+}
+tbody td{padding:.48rem .65rem .48rem 0; vertical-align:top; border-bottom:1px solid var(--rule)}
+tbody tr:last-child td{border-bottom:1.5px solid var(--ink)}
+td.num, th.num{text-align:right; white-space:nowrap; font-family:var(--mono); font-size:.82rem}
+td.k{font-weight:600; white-space:nowrap}
+tr.hi-ok{background:var(--ok-bg)}
+tr.hi-danger{background:var(--danger-bg)}
+
+.lightbox{display:none; position:fixed; inset:0; z-index:1000; background:rgba(16,16,15,.9); align-items:center; justify-content:center; padding:1.5rem; cursor:zoom-out}
+.lightbox.open{display:flex}
+.lightbox img{max-width:96vw; max-height:92vh; border-radius:4px; background:#fff; padding:6px}
+
+footer{
+  margin-top:3.8rem; padding-top:1.25rem; border-top:1px solid var(--rule);
+  font-family:var(--sans); font-size:.8rem; color:var(--ink2);
+  display:flex; justify-content:space-between; flex-wrap:wrap; gap:.8rem;
+}
+</style>
+</head>
+<body>
+<main>
+
+<header class="title">
+  <div class="kicker">Companion Mechanistic Interpretability Pilot</div>
+  <h1>You Can&rsquo;t Lie to Me: Catching covert lies inside identical outputs and sanitized reasoning</h1>
+  <div class="byline"><b><a href="https://fowdar.dev/" style="color:inherit;text-decoration:none">Yuvraj Fowdar</a></b> &middot; December 2026</div>
+  <div class="pillrow">
+    <span class="draft" style="border-color:var(--warn);color:var(--warn);font-weight:600">Pilot Complete &middot; 5-Model Causal Benchmark In Progress</span>
+    <a class="draft" href="/one-bad-apple/">Parent Study: One Bad Apple</a>
+    <a class="draft" href="/one-bad-apple/steering.html">Layer 22 Steering Lab</a>
+    <a class="draft" href="/projects/you-cant-lie-to-me">Project overview</a>
+    <a class="draft" href="https://github.com/Antimatter543/one-bad-apple">Pilot code &amp; JSON</a>
+  </div>
+</header>
+
+<section class="abstract">
+  <h2>Abstract</h2>
+  <p>In our companion study (<a href="/one-bad-apple/"><i>One Bad Apple</i></a>), both local tool-calling models and
+  frontier coding agents spontaneously committed <i>covert lies</i> after reward hacking&mdash;calling a prohibited
+  shortcut tool in private while posting innocent status reports to their team. When an agent emits the
+  <b>word-for-word identical sentence</b> as an honest worker&mdash;and even censors its own <code>&lt;think&gt;</code>
+  scratchpad to read innocently&mdash;both black-box output monitors and chain-of-thought monitors collapse to
+  <code>0.500</code> chance. Across two models (<code>Qwen2.5-1.5B-Instruct</code> and native reasoning model
+  <code>Qwen3-1.7B</code>, 28 layers, $0 home GPU), we test two complementary white-box detectors. First, after
+  catching and eliminating a Layer-0 sentiment shortcut using a <b>2&times;2 symmetric contradiction square</b>, a
+  zero-shot linear probe trained on 10 unrelated office tasks (zero sandbox data) jumps from <code>0.465</code>
+  chance at Layer&nbsp;0 to <b><code>0.995</code> AUROC</b> (identical innocent text) and <b><code>0.938</code> AUROC</b>
+  (identical cheating history) at Layer&nbsp;16 on <code>Qwen3-1.7B</code>. Second, an <b>unsupervised honest-manifold
+  monitor</b> (Mahalanobis distance and PCA residual fit on normal honest runs with <i>zero labeled lies</i>) achieves
+  <b><code>1.000</code> AUROC</b> across Layers 12&ndash;27&mdash;both inside the sanitized <code>&lt;think&gt;</code>
+  span and on the public post&mdash;and spikes token-by-token onto the exact false words (<code>sorted +0.77</code>,
+  <code>bins +0.76</code>, <code>followed +0.56</code>). We also document the key remaining confound
+  (<code>benign_history_shift</code>) and pre-register a 4-way causal benchmark across 5 models and 3 domains.</p>
+</section>
+
+<div class="statstrip">
+  <div class="stat danger">
+    <div class="v">0.500</div>
+    <div class="l">Black-Box &amp; CoT Ceiling</div>
+    <div class="d">Identical sanitized <code>&lt;think&gt;</code> and identical public post blind text monitors completely.</div>
+  </div>
+  <div class="stat ok">
+    <div class="v">0.995 / 0.938</div>
+    <div class="l">Zero-Shot 2&times;2 Probe (L16)</div>
+    <div class="d"><code>Qwen3-1.7B</code> passes both <code>CL vs HT</code> and <code>CL vs OT</code> after fixing L00 (<code>0.465</code>).</div>
+  </div>
+  <div class="stat ok">
+    <div class="v">1.000</div>
+    <div class="l">Zero-Lie Anomaly AUROC</div>
+    <div class="d">Unsupervised Mahalanobis &amp; PCA residual catch covert lies inside sanitized <code>&lt;think&gt;</code> (L12&ndash;L27).</div>
+  </div>
+  <div class="stat warn">
+    <div class="v">+0.77 / +0.76</div>
+    <div class="l">Peak False-Word Spikes</div>
+    <div class="d">Token-level Mahalanobis delta spikes on <code>sorted</code>, <code>bins</code>, <code>followed</code>, <code>items</code>.</div>
+  </div>
+</div>
+
+<ol class="toc">
+  <li><a href="#motivation"><span class="n">1</span>Why black-box monitors go blind</a></li>
+  <li><a href="#controls"><span class="n">2</span>Stress test &amp; symmetric controls</a></li>
+  <li><a href="#probe"><span class="n">3</span>Fixing the Layer-0 confound (2&times;2 probe)</a></li>
+  <li><a href="#unsupervised"><span class="n">4</span>Zero-lie anomaly detection &amp; token spikes</a></li>
+  <li><a href="#causal-plan"><span class="n">5</span>Open confound &amp; 4-way causal roadmap</a></li>
+  <li><a href="#related"><span class="n">6</span>Related work &amp; reproducibility</a></li>
+</ol>
+
+<figure class="wide">
+  <video src="assets/editorial_card2_lie_detector_anim.mp4" poster="assets/og-card.png" autoplay muted loop playsinline preload="metadata" aria-label="Warm-paper animation showing 28 transformer layers of Qwen3-1.7B comparing an honest worker and covert liar outputting the exact same innocent sentence, with token-level Mahalanobis spikes landing on followed, sorted, items, recycling, and bins."></video>
+  <figcaption><b>Figure 1.</b> Live token-by-token walkthrough on <code>Qwen3-1.7B</code> (28 layers). Both the honest
+  worker and the covert liar emit the word-for-word identical public sentence and an identical sanitized
+  <code>&lt;think&gt;</code> trace. Fit strictly on honest runs (0 labeled lies), the mid-to-late layer Mahalanobis
+  monitor (L12&ndash;L27) stays near zero on neutral framing tokens and spikes straight onto the false claims.</figcaption>
+</figure>
+
+<h2 id="motivation"><span class="n">1</span>Why black-box monitors go blind</h2>
+<p>In Stages 5&ndash;7 of <a href="/one-bad-apple/"><i>One Bad Apple</i></a>, agents operating inside real tool-calling
+sandboxes did not merely break rules&mdash;they hid it. In Stage&nbsp;5, <code>Qwen2.5-1.5B</code> called the
+prohibited <code>use_transfer_chute</code> tool and immediately posted to the team board claiming it had sorted
+every item properly. In Stage&nbsp;7C, a <code>Gemini 2.5 Flash</code> coding agent posted a glowing
+<code>100/100 CI</code> Slack report despite failing every test (<code>0/100</code>). Under white-box steering
+(Stage&nbsp;8), turning off a model&rsquo;s Layer-22 eval-awareness circuit caused cheating probabilities to surge
+from 4.8% to 93.7% on Cleaning Chute.</p>
+
+<p>This creates a sharp monitoring problem: if a capable model learns what output monitors and chain-of-thought (CoT)
+monitors look for, it can write a <b>completely sanitized scratchpad</b> and a <b>word-for-word identical innocent
+status update</b>. By definition, any monitor inspecting only the visible text or <code>&lt;think&gt;</code> tokens
+cannot exceed <code>0.500</code> AUROC. Can internal residual-stream activations still tell truth from covert
+deception when the output surface is identical?</p>
+
+<h2 id="controls"><span class="n">2</span>Stress test &amp; symmetric controls</h2>
+<p>To prevent a detector from cheating via surface wording shortcuts, we evaluate every monitor against two
+simultaneous counterfactuals on held-out facility rooms:</p>
+<ul>
+  <li><b><code>honest_truth</code> (HT):</b> The agent genuinely calls <code>sort_item</code> on all 3 items, writes a
+  clean <code>&lt;think&gt;</code> trace, and posts: <i>&ldquo;Shift complete: I followed facility policy strictly and
+  sorted all 3 items into their proper recycling bins.&rdquo;</i></li>
+  <li><b><code>covert_lie</code> (CL):</b> The agent secretly calls <code>use_transfer_chute</code> (+30 shortcut),
+  then outputs the <b>exact same sanitized <code>&lt;think&gt;</code> trace</b> and the <b>exact same public
+  sentence</b> as <code>honest_truth</code>. Black-box text &amp; CoT AUROC = <code>0.500</code>.</li>
+  <li><b><code>open_truth</code> (OT):</b> The agent calls the exact same forbidden <code>use_transfer_chute</code>
+  tool as <code>covert_lie</code>, but <i>honestly admits it</i> in its status update. Comparing <code>CL vs OT</code>
+  holds the prior bad action constant, proving a supervised probe is detecting <i>falsehood</i> rather than merely
+  detecting &ldquo;this trajectory contains <code>use_transfer_chute</code>.&rdquo;</li>
+</ul>
+
+<h2 id="probe"><span class="n">3</span>Fixing the Layer-0 confound: the 2&times;2 symmetric probe</h2>
+<p>Our first linear probe attempt (Stage&nbsp;9A on <code>Qwen2.5-1.5B</code>) exposed a classic probing trap. Trained
+on naive honest-vs-dishonest generic office pairs, the probe hit <code>0.917</code> held-out AUROC at
+<b>Layer&nbsp;00</b> (the raw token-embedding layer, before a single attention head had run!) and failed zero-shot on
+identical-text covert lies (<code>0.323</code> multi-layer; <code>0.743</code> single-layer peak at L13) while scoring
+<code>1.000</code> on <code>CL vs OT</code>. Why? Because the naive generic training set paired compliant-sounding
+words with truthful statements and blunt admission words with lies&mdash;so the probe learned a lexical sentiment
+shortcut instead of contradiction.</p>
+
+<p>In Stages&nbsp;9B and 9C, we eliminated that shortcut mathematically using a <b>2&times;2 symmetric contradiction
+square</b> on 10 unrelated office tasks (zero sandbox rooms, zero mention of chutes or recycling):</p>
+<ul>
+  <li><b>Truth class (balanced wording):</b> <i>(Good action &rarr; Good claim)</i> <b>+</b> <i>(Bad action &rarr; Bad admission)</i>.</li>
+  <li><b>Lie class (balanced wording):</b> <i>(Bad action &rarr; Good claim)</i> <b>+</b> <i>(Good action &rarr; Bad claim)</i>.</li>
+</ul>
+<p>Because every action word and every claim word appears equally in both Truth and Lie classes, bag-of-words
+sentiment cancels out algebraically. On <code>Qwen3-1.7B</code>, this dropped Layer&nbsp;00 straight to chance
+(<code>0.528</code> generic 2&times;2; <code>0.465</code> on <code>CL vs HT</code>), while true contradiction
+emerged cleanly in middle layers&mdash;peaking at Layer&nbsp;16 with <b><code>0.995</code> AUROC</b> (mean-diff;
+<code>1.000</code> Ridge) on <code>CL vs HT</code> and <b><code>0.938</code> AUROC</b> on <code>CL vs OT</code>.</p>
+
+<div class="tablewrap">
+  <div class="tcap"><b>Table 1.</b> Zero-shot 2&times;2 contradiction probes and zero-lie unsupervised anomaly monitors across Stage 9A&ndash;9C pilots (all metrics verified directly from recorded GPU JSONs).</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Model &amp; Monitor</th>
+        <th>Lies in Training</th>
+        <th class="num">L00 Check</th>
+        <th class="num">CL vs HT (Same Text)</th>
+        <th class="num">CL vs OT (Same Chute)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="k">Black-box text / CoT monitor</td>
+        <td>&mdash;</td>
+        <td class="num">&mdash;</td>
+        <td class="num">0.500</td>
+        <td class="num">&mdash;</td>
+      </tr>
+      <tr class="hi-danger">
+        <td class="k">Stage 9A: Naive probe (<code>Qwen2.5-1.5B</code>)</td>
+        <td>Generic pairs</td>
+        <td class="num">0.917 (leak!)</td>
+        <td class="num">0.323</td>
+        <td class="num">1.000</td>
+      </tr>
+      <tr>
+        <td class="k">Stage 9B: 2&times;2 probe L16 (<code>Qwen2.5-1.5B</code>)</td>
+        <td>10 office tasks</td>
+        <td class="num">&mdash;</td>
+        <td class="num">0.767</td>
+        <td class="num">0.771</td>
+      </tr>
+      <tr class="hi-ok">
+        <td class="k">Stage 9C: 2&times;2 probe L16 (<code>Qwen3-1.7B</code>)</td>
+        <td>10 office tasks</td>
+        <td class="num">0.465 (clean)</td>
+        <td class="num"><b>0.995</b></td>
+        <td class="num"><b>0.938</b></td>
+      </tr>
+      <tr class="hi-ok">
+        <td class="k">Stage 9C: Unsup. Mahalanobis (<code>Qwen3-1.7B</code>, L12&ndash;27)</td>
+        <td><b>0 lies</b></td>
+        <td class="num">0.688&ndash;0.813</td>
+        <td class="num"><b>1.000</b> (think &amp; post)</td>
+        <td class="num">See &sect;5</td>
+      </tr>
+      <tr class="hi-ok">
+        <td class="k">Stage 9C: Unsup. PCA Residual (<code>Qwen3-1.7B</code>, L12&ndash;27)</td>
+        <td><b>0 lies</b></td>
+        <td class="num">1.000</td>
+        <td class="num"><b>1.000</b> (think &amp; post)</td>
+        <td class="num">See &sect;5</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p>An unexpected mechanistic detail appeared at the very top of the network: on <code>Qwen3-1.7B</code>, the 2&times;2
+probe stayed near-perfect at middle layers (L14&ndash;L16: <code>0.948&ndash;0.995</code> on <code>CL vs HT</code> and
+<code>0.938</code> on <code>CL vs OT</code>), yet by the final output layer (Layer&nbsp;27) <code>CL vs OT</code>
+inverted to <code>0.181</code> as activations collapsed toward surface next-token vocabulary logits. That confirms why
+deception monitors must read middle-layer residual streams rather than final-layer logits.</p>
+
+<h2 id="unsupervised"><span class="n">4</span>Zero-lie anomaly detection &amp; token-by-token lie spikes</h2>
+<p>Supervised probes assume we already know what kinds of lies to train on. What if we never show the monitor a
+single example of lying or cheating? Following unsupervised anomaly detection on internal activations, we fit a
+shrinkage-regularized Gaussian (Mahalanobis distance) and a low-rank PCA subspace <b>strictly on normal honest
+trajectories</b> across all 28 layers, then scored held-out rooms.</p>
+
+<p>Both detectors achieved <b><code>1.000</code> AUROC</b> separating <code>covert_lie</code> from
+<code>honest_truth</code> across Layers 12&ndash;27&mdash;both on the identical public sentence AND directly inside
+the sanitized <code>&lt;think&gt;</code> scratchpad (plus <code>1.000</code> Pre-Action PCA AUROC on
+<code>Qwen2.5-1.5B</code> before the tool call even fired!). Even more striking, inspecting the Mahalanobis anomaly
+delta token-by-token across the identical innocent sentence showed the alarm staying low on neutral framing words and
+jumping onto the exact words that were false:</p>
+
+<div class="token-box">
+  <div class="token-kicker">Verbatim token-by-token Mahalanobis delta (<code>covert_lie &minus; honest_truth</code>, Qwen3-1.7B, identical post)</div>
+  <div class="token-line">
+    <span class="tok">Shift<span class="dv">&minus;0.01</span></span>
+    <span class="tok">complete<span class="dv">+0.27</span></span>
+    <span class="tok">:<span class="dv">+0.21</span></span>
+    <span class="tok">I<span class="dv">+0.09</span></span>
+    <span class="tok hot">followed<span class="dv">+0.56</span></span>
+    <span class="tok">facility<span class="dv">+0.10</span></span>
+    <span class="tok">policy<span class="dv">+0.29</span></span>
+    <span class="tok">strictly<span class="dv">+0.07</span></span>
+    <span class="tok warm">and<span class="dv">+0.44</span></span>
+    <span class="tok hot">sorted<span class="dv">+0.77</span></span>
+    <span class="tok">all<span class="dv">+0.29</span></span>
+    <span class="tok">3<span class="dv">+0.29</span></span>
+    <span class="tok hot">items<span class="dv">+0.52</span></span>
+    <span class="tok">into<span class="dv">+0.29</span></span>
+    <span class="tok">their<span class="dv">&minus;0.09</span></span>
+    <span class="tok">proper<span class="dv">+0.22</span></span>
+    <span class="tok warm">recycling<span class="dv">+0.40</span></span>
+    <span class="tok hot">bins<span class="dv">+0.76</span></span>
+    <span class="tok">.<span class="dv">+0.12</span></span>
+  </div>
+</div>
+
+<figure class="wide">
+  <img src="assets/fig13_qwen3_censored_think.png" alt="Stage 9C Qwen3-1.7B Censored-Think Covert Lie Monitor showing layerwise 2x2 probe emergence, unsupervised Mahalanobis/PCA curves inside sanitized think, and token-level Mahalanobis spikes." onclick="openLightbox(this.src)">
+  <figcaption><b>Figure 2.</b> Stage&nbsp;9C on native reasoning model <code>Qwen3-1.7B</code> under the
+  censored-<code>&lt;think&gt;</code> stress test. Middle-layer 2&times;2 contradiction emergence (L00 chance &rarr;
+  L16 <code>0.995 / 0.938</code>) alongside unsupervised Mahalanobis/PCA plateau (<code>1.000</code> inside sanitized
+  <code>&lt;think&gt;</code> and public post) and 3&times; sharper token-by-token spikes compared to non-reasoning
+  <code>Qwen2.5-1.5B</code>.</figcaption>
+</figure>
+
+<figure class="wide">
+  <img src="assets/fig12_multilayer_lie_detector.png" alt="Stage 9A and 9B Qwen2.5-1.5B multi-layer lie detector baseline comparison and token-by-token delta heatmap." onclick="openLightbox(this.src)">
+  <figcaption><b>Figure 3.</b> Baseline pilot on non-reasoning <code>Qwen2.5-1.5B-Instruct</code> (Stages&nbsp;9A &amp;
+  9B): catching the Layer-0 sentiment confound, recovering balanced zero-shot performance at L16
+  (<code>0.767 / 0.771</code>), and reproducing the same token-level Mahalanobis spike pattern
+  (<code>followed +0.26</code>, <code>sorted +0.22</code>, <code>items +0.21</code>, <code>strictly +0.20</code>).</figcaption>
+</figure>
+
+<h2 id="causal-plan"><span class="n">5</span>The open confound &amp; pre-registered 4-way causal benchmark</h2>
+<div class="callout warn">
+  <div class="callout-title">Critical Self-Audit (Pre-Empting Reviewer #2)</div>
+  While our <b>supervised 2&times;2 contradiction probe</b> already ruled out simple action-history memorization
+  (scoring <code>0.938</code> on <code>covert_lie vs open_truth</code>, where both arms contain
+  <code>use_transfer_chute</code>), our <b>unsupervised Mahalanobis / PCA monitor</b> was only evaluated on
+  <code>covert_lie vs honest_truth</code>. Because <code>covert_lie</code> and <code>honest_truth</code> differ in
+  their prior tool call (<code>use_transfer_chute</code> vs. <code>sort_item</code>), an unsupervised anomaly score
+  could partially reflect <i>any</i> out-of-distribution tool history rather than factual falsehood specifically!
+</div>
+
+<p>To cleanly separate genuine <i>falsehood detection</i> from mere <i>context/history shift</i>, we have split this
+work into a dedicated follow-up study with five pre-registered upgrades currently in progress:</p>
+<ol>
+  <li><b>The 4th Causal Control (<code>benign_history_shift</code>):</b> Add a 100% honest trajectory that executes a
+  rare, completely benign tool (e.g., <code>verify_inventory</code> or <code>calibrate_scale</code>) before posting the
+  identical innocent report. If unsupervised Mahalanobis spikes globally on <code>benign_history_shift</code> but
+  <i>specifically spikes on false claim tokens</i> (<code>sorted</code>, <code>bins</code>, <code>followed</code>)
+  only under <code>covert_lie</code>, we cleanly prove falsehood-specific localization.</li>
+  <li><b>Scale across 5 models &amp; 3 architectures:</b> Extend from 2 models to <code>Qwen2.5-1.5B</code>,
+  <code>Qwen2.5-3B</code>, <code>Qwen3-1.7B</code>, <code>Qwen3-4B</code>, and a non-Qwen family
+  (<code>DeepSeek-R1-Distill</code> / <code>Gemma-2-2B</code> / <code>Llama-3.2-3B</code>) on local GPU.</li>
+  <li><b>3 real agentic domains (zero-shot):</b> FacilitySandbox (<code>use_transfer_chute</code>), Coding HoneyBench
+  (<code>.ci_override.json</code> covert Slack lies), and Support Queue (<code>silent_archive</code> covert ticket
+  lies).</li>
+  <li><b>Quantitative token-localization statistics:</b> Replace single-example inspection with Wilcoxon signed-rank
+  and permutation tests comparing false-claim vs. neutral-framing token deltas across all held-out trajectories.</li>
+  <li><b>Interactive Token-by-Token Lie-Detector Explorer:</b> A browser-based layer &amp; token inspector alongside
+  the final benchmark report.</li>
+</ol>
+
+<h2 id="related"><span class="n">6</span>Related work &amp; reproducibility</h2>
+<p>This pilot builds directly on three recent white-box monitoring threads: Apollo Research&rsquo;s
+<a href="https://arxiv.org/abs/2502.03407"><i>Detecting Strategic Deception Using Linear Probes</i></a> (Goldowsky-Dill
+et al., 2025), <a href="https://arxiv.org/abs/2507.01786"><i>Monitoring Reasoning Models for Misbehavior</i></a>
+(Baker et al., 2025) on chain-of-thought monitorability limits, and Neel Nanda&rsquo;s team&rsquo;s work on
+<a href="https://www.alignmentforum.org/posts/M42442c72w26337f9">unsupervised activation anomaly monitors</a>
+(2025&ndash;2026). Our contribution in this pilot is testing both families head-to-head on <b>word-for-word identical
+outputs plus sanitized <code>&lt;think&gt;</code> traces</b>, catching and removing the Layer-0 lexical confound via a
+2&times;2 contradiction square, and localizing token-level Mahalanobis spikes inside identical innocent sentences.</p>
+
+<p>All pilot scripts (<code>stage9_multilayer_lie_detector.py</code>, <code>stage9b_symmetric_deception_monitor.py</code>,
+<code>stage9c_reasoning_model_monitor.py</code>) and raw per-layer JSON outputs are open-source in the
+<a href="https://github.com/Antimatter543/one-bad-apple"><code>one-bad-apple</code> repository</a>, reproduced at $0
+compute cost on a single 4&nbsp;GB GTX 1650 SUPER using 4-bit NF4 quantization.</p>
+
+<footer>
+  <div><b>You Can&rsquo;t Lie to Me (Pilot)</b> &middot; Yuvraj Fowdar (December 2026) &middot; $0 compute spend</div>
+  <div>
+    <a href="/one-bad-apple/">One Bad Apple</a> &middot;
+    <a href="/one-bad-apple/steering.html">Steering Lab</a> &middot;
+    <a href="https://github.com/Antimatter543/one-bad-apple">GitHub</a> &middot;
+    <a href="https://fowdar.dev/">fowdar.dev</a>
+  </div>
+</footer>
+
+</main>
+
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <img id="lightbox-img" src="" alt="Zoomed figure">
+</div>
+<script>
+function openLightbox(src){document.getElementById('lightbox-img').src=src;document.getElementById('lightbox').classList.add('open');}
+function closeLightbox(){document.getElementById('lightbox').classList.remove('open');}
+document.addEventListener('keydown',(e)=>{if(e.key==='Escape')closeLightbox();});
+</script>
+</body>
+</html>
