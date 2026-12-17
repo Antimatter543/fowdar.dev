@@ -1,6 +1,6 @@
 ---
 title: "You Can’t Lie to Me"
-description: "Testing whether we can tell when an LLM is lying from its internal activations, even when its output looks identical to an honest run."
+description: "Testing whether we can tell when an LLM is lying from its internal activations."
 image: "/images/projects/you-cant-lie-to-me.webp"
 ogImage: "/you-cant-lie-to-me/assets/og-card.png"
 preview: "/images/projects/peek/you-cant-lie-to-me.webp"
