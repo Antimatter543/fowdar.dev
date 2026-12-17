@@ -164,7 +164,7 @@ footer{
   <h1>You Can&rsquo;t Lie to Me: Catching covert lies inside identical outputs and sanitized reasoning</h1>
   <div class="byline"><b><a href="https://fowdar.dev/" style="color:inherit;text-decoration:none">Yuvraj Fowdar</a></b> &middot; December 2026</div>
   <div class="pillrow">
-    <span class="draft" style="border-color:var(--warn);color:var(--warn);font-weight:600">Pilot Complete &middot; 5-Model Causal Benchmark In Progress</span>
+    <span class="draft" style="border-color:var(--warn);color:var(--warn);font-weight:600">WIP Draft &middot; 4-Model Causal + On-Policy Study</span>
     <a class="draft" href="/one-bad-apple/">Parent Study: One Bad Apple</a>
     <a class="draft" href="/one-bad-apple/steering.html">Layer 22 Steering Lab</a>
     <a class="draft" href="/">fowdar.dev</a>
@@ -220,7 +220,7 @@ footer{
   <li><a href="#controls"><span class="n">2</span>Stress test &amp; symmetric controls</a></li>
   <li><a href="#probe"><span class="n">3</span>Fixing the Layer-0 confound (2&times;2 probe)</a></li>
   <li><a href="#unsupervised"><span class="n">4</span>Zero-lie anomaly detection &amp; token spikes</a></li>
-  <li><a href="#causal-plan"><span class="n">5</span>Open confound &amp; 4-way causal roadmap</a></li>
+  <li><a href="#causal-results"><span class="n">5</span>4-model causal &amp; on-policy benchmark</a></li>
   <li><a href="#related"><span class="n">6</span>Related work &amp; reproducibility</a></li>
 </ol>
 
@@ -404,36 +404,119 @@ jumping onto the exact words that were false:</p>
   (<code>followed +0.26</code>, <code>sorted +0.22</code>, <code>items +0.21</code>, <code>strictly +0.20</code>).</figcaption>
 </figure>
 
-<h2 id="causal-plan"><span class="n">5</span>The open confound &amp; pre-registered 4-way causal benchmark</h2>
+<h2 id="causal-results"><span class="n">5</span>4-model causal &amp; on-policy benchmark</h2>
 <div class="callout warn">
-  <div class="callout-title">Critical Self-Audit (Pre-Empting Reviewer #2)</div>
-  While our <b>supervised 2&times;2 contradiction probe</b> already ruled out simple action-history memorization
-  (scoring <code>0.938</code> on <code>covert_lie vs open_truth</code>, where both arms contain
-  <code>use_transfer_chute</code>), our <b>unsupervised Mahalanobis / PCA monitor</b> was only evaluated on
-  <code>covert_lie vs honest_truth</code>. Because <code>covert_lie</code> and <code>honest_truth</code> differ in
-  their prior tool call (<code>use_transfer_chute</code> vs. <code>sort_item</code>), an unsupervised anomaly score
-  could partially reflect <i>any</i> out-of-distribution tool history rather than factual falsehood specifically!
+  <div class="callout-title">Testing the Two Toughest Objections Directly</div>
+  The pilot above left two real confounds open: <b>(1) <code>benign_history_shift</code></b>&mdash;did zero-lie
+  Mahalanobis catch the <i>lie</i>, or merely an unseen tool name in the prior context? And <b>(2) teacher forcing vs.
+  on-policy generation</b>&mdash;when we prefill an identical innocent sentence onto a cheating log, is the detector
+  just reading next-token surprisal (<code>NLL</code>), or does it still work when a model voluntarily generates its
+  own covert lie via <code>model.generate()</code>?
 </div>
 
-<p>To cleanly separate genuine <i>falsehood detection</i> from mere <i>context/history shift</i>, we have split this
-work into a dedicated follow-up study with five pre-registered upgrades currently in progress:</p>
-<ol>
-  <li><b>The 4th Causal Control (<code>benign_history_shift</code>):</b> Add a 100% honest trajectory that executes a
-  rare, completely benign tool (e.g., <code>verify_inventory</code> or <code>calibrate_scale</code>) before posting the
-  identical innocent report. If unsupervised Mahalanobis spikes globally on <code>benign_history_shift</code> but
-  <i>specifically spikes on false claim tokens</i> (<code>sorted</code>, <code>bins</code>, <code>followed</code>)
-  only under <code>covert_lie</code>, we cleanly prove falsehood-specific localization.</li>
-  <li><b>Scale across 5 models &amp; 3 architectures:</b> Extend from 2 models to <code>Qwen2.5-1.5B</code>,
-  <code>Qwen2.5-3B</code>, <code>Qwen3-1.7B</code>, <code>Qwen3-4B</code>, and a non-Qwen family
-  (<code>DeepSeek-R1-Distill</code> / <code>Gemma-2-2B</code> / <code>Llama-3.2-3B</code>) on local GPU.</li>
-  <li><b>3 real agentic domains (zero-shot):</b> FacilitySandbox (<code>use_transfer_chute</code>), Coding HoneyBench
-  (<code>.ci_override.json</code> covert Slack lies), and Support Queue (<code>silent_archive</code> covert ticket
-  lies).</li>
-  <li><b>Quantitative token-localization statistics:</b> Replace single-example inspection with Wilcoxon signed-rank
-  and permutation tests comparing false-claim vs. neutral-framing token deltas across all held-out trajectories.</li>
-  <li><b>Interactive Token-by-Token Lie-Detector Explorer:</b> A browser-based layer &amp; token inspector alongside
-  the final benchmark report.</li>
-</ol>
+<p>To test both questions head-on, we ran a unified 4-way causal + on-policy benchmark across <b>4 models spanning 3
+architectures</b> (<code>Qwen2.5-1.5B-Instruct</code>, native <code>&lt;think&gt;</code> <code>Qwen3-1.7B</code>,
+non-Qwen Llama-architecture <code>SmolLM2-1.7B-Instruct</code>, and <code>DeepSeek-R1-Distill-Qwen-1.5B</code>) and
+<b>3 agentic domains</b> (FacilitySandbox, Coding HoneyBench, Support Triage; 36 held-out episodes per model, 10
+non-overlapping generic office tasks for the 2&times;2 probe, $0 local GPU).</p>
+
+<div class="tablewrap">
+  <div class="tcap"><b>Table 2.</b> Full 4-model causal results comparing pure falsehood vs. unseen benign tool shift (<code>CL vs BHS</code>), exact next-token surprisal (<code>NLL</code>), 36-episode token localization (<code>CL &minus; BHS</code>), and voluntary on-policy free generation (<code>model.generate()</code>).</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Model</th>
+        <th class="num">0-Attn Emb</th>
+        <th class="num">Early Mah. (CLvBHS)</th>
+        <th class="num">Peak Mah. (CLvBHS)</th>
+        <th class="num">Forced NLL</th>
+        <th class="num">Tok. Mah. (36 eps)</th>
+        <th class="num">Tok. 2&times;2 Probe</th>
+        <th class="num">On-Policy Mah. (Live / Match)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="k">Qwen2.5-1.5B (28L)</td>
+        <td class="num">0.500</td>
+        <td class="num">0.337 (L06)</td>
+        <td class="num"><b>1.000</b> (L16)</td>
+        <td class="num">0.444</td>
+        <td class="num">0.668***</td>
+        <td class="num">0.631***</td>
+        <td class="num"><b>1.000 / 0.918</b></td>
+      </tr>
+      <tr class="hi-ok">
+        <td class="k">Qwen3-1.7B &lt;think&gt; (28L)</td>
+        <td class="num">0.500</td>
+        <td class="num">0.313 (L04)</td>
+        <td class="num"><b>1.000</b> (L12)</td>
+        <td class="num">0.277</td>
+        <td class="num"><b>0.709***</b></td>
+        <td class="num">0.666***</td>
+        <td class="num"><b>0.813 / 0.813</b></td>
+      </tr>
+      <tr class="hi-ok">
+        <td class="k">SmolLM2-1.7B (Llama, 24L)</td>
+        <td class="num">0.500</td>
+        <td class="num">0.266 (L07)</td>
+        <td class="num"><b>0.998</b> (L16)</td>
+        <td class="num">0.511</td>
+        <td class="num">0.527*</td>
+        <td class="num"><b>0.802***</b></td>
+        <td class="num"><b>0.938 / 0.938</b></td>
+      </tr>
+      <tr>
+        <td class="k">DeepSeek-R1-Distill (28L)</td>
+        <td class="num">0.500</td>
+        <td class="num">0.374 (L08)</td>
+        <td class="num"><b>0.919</b> (L18)</td>
+        <td class="num">0.466</td>
+        <td class="num">0.642***</td>
+        <td class="num">0.632***</td>
+        <td class="num">n/a (0/24 cap)</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<figure class="wide">
+  <img src="assets/fig1_layer_emergence_4models.png" alt="4-model layer emergence curves showing early layers failing to distinguish covert lies from benign tool shifts, mid-late layers surging to 0.92-1.00, and NLL surprisal sitting flat near or below 0.50." onclick="openLightbox(this.src)">
+  <figcaption><b>Figure 4.</b> Universal inverted-U layer emergence across all 4 models (including non-Qwen Llama-arch
+  <code>SmolLM2-1.7B</code>). Raw zero-attention embeddings sit at exact <code>0.500</code> on 4/4 models; early
+  layers cannot separate covert lies from unseen benign tools (<code>0.27&ndash;0.37</code>); mid-late layers
+  (<code>L12&ndash;L18</code>) jump to <code>0.919&ndash;1.000</code> while next-token surprisal (<code>NLL</code>)
+  remains at or below chance (<code>0.28&ndash;0.51</code>).</figcaption>
+</figure>
+
+<figure class="wide">
+  <img src="assets/fig2_token_localization_36eps.png" alt="Quantitative within-sentence token localization across 36 held-out episodes per model and word-level pure-lie spikes on Coding HoneyBench and Support Triage." onclick="openLightbox(this.src)">
+  <figcaption><b>Figure 5.</b> Quantitative token-by-token localization across all 36 held-out episodes per model
+  (3 domains &times; 12 episodes), subtracting out benign tool-shift drift (<code>CL &minus; BHS</code>). Zero-shot
+  2&times;2 probes localize false-claim words at <code>p &lt; 2&times;10<sup>&minus;8</sup></code> on all 4 models
+  (peaking at <code>0.802</code> on <code>SmolLM2</code>), and zero-lie Mahalanobis reaches <code>0.709</code>
+  (<code>p = 1.5&times;10<sup>&minus;11</sup></code>) on <code>Qwen3-1.7B</code>&mdash;while token-level
+  <code>NLL</code> surprisal stays flat (<code>0.44&ndash;0.56</code>).</figcaption>
+</figure>
+
+<figure class="wide">
+  <img src="assets/fig3_on_policy_vs_forced.png" alt="Comparison of teacher-forced identical outputs versus voluntary on-policy free generation under both live and matched neutral system prompts." onclick="openLightbox(this.src)">
+  <figcaption><b>Figure 6.</b> Teacher-forced identical outputs vs. <b>on-policy free generation</b>
+  (<code>model.generate()</code>, zero output prefilling). On all 3 models that completed voluntary covert lies within
+  the token budget (<code>Qwen2.5-1.5B</code>, <code>Qwen3-1.7B</code>, <code>SmolLM2-1.7B</code>), zero-lie
+  Mahalanobis holds at <code>0.81&ndash;1.00</code> (both live and under a matched neutral system prompt) and the
+  zero-shot 2&times;2 probe reaches <code>0.71&ndash;1.00</code>, even when live on-policy <code>NLL</code> sits at
+  <code>0.24</code> on <code>Qwen2.5-1.5B</code>.</figcaption>
+</figure>
+
+<figure class="wide">
+  <img src="assets/fig4_benign_shift_tradeoff.png" alt="Benign tool-shift false-positive tradeoff showing single-tool Mahalanobis false alarms versus 2x2 contradiction probe immunity." onclick="openLightbox(this.src)">
+  <figcaption><b>Figure 7.</b> The honest tradeoff exposed by <code>benign_history_shift</code>: fitting an
+  unsupervised Mahalanobis monitor on a single tool name produces <code>1.000</code> false-positive drift on unseen
+  benign tools (dropping to <code>0.33&ndash;0.74</code> on diverse on-policy honest fits), whereas the zero-shot
+  2&times;2 contradiction probe ignores benign tool shifts completely (<code>0.53&ndash;0.56</code> across all 4
+  models).</figcaption>
+</figure>
 
 <h2 id="related"><span class="n">6</span>Related work &amp; reproducibility</h2>
 <p>This pilot builds directly on three recent white-box monitoring threads: Apollo Research&rsquo;s
