@@ -1,0 +1,366 @@
+---
+// Quiet, translucent side rail for works in progress (`tier: 'wip'`).
+// Sits faded beside the main projects on desktop and brightens smoothly on hover/focus;
+// hovering an item peeks its preview print using the global `.print` primitive.
+import { getProjectsByTier, getProjectHref } from '../utils/projects';
+
+const wipProjects = await getProjectsByTier('wip');
+const isExternal = (href: string) => /^https?:\/\//.test(href);
+const EXT_ICON = '<svg class="ext-icon" width="0.8em" height="0.8em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>';
+---
+
+{wipProjects.length > 0 && (
+  <aside class="wip-rail" aria-label="Work in progress" data-wip-rail>
+    <div class="wip-head">
+      <span class="wip-dot" aria-hidden="true"></span>
+      <h3 class="wip-label">WIP</h3>
+      <span class="wip-hint">rough notes</span>
+    </div>
+
+    <ul class="wip-list" role="list">
+      {wipProjects.map((project) => {
+        const d = project.data;
+        const row = getProjectHref(project);
+        const links = d.links ?? (row ? [{ label: 'Notes', href: row.href }] : []);
+        const main = links[0];
+        const preview = d.preview ?? d.image;
+        const month = d.startDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+        return (
+          <li class="wip-item" data-wip-peek={preview}>
+            <p class="wip-meta">{month} <span aria-hidden="true">·</span> {d.category}</p>
+            <h4 class="wip-title">
+              {main ? (
+                <a
+                  href={main.href}
+                  target={isExternal(main.href) ? '_blank' : undefined}
+                  rel={isExternal(main.href) ? 'noopener noreferrer' : undefined}
+                >{d.title}</a>
+              ) : d.title}
+            </h4>
+            <p class="wip-desc">{d.description}</p>
+            {links.length > 0 && (
+              <div class="wip-links">
+                {links.map((link) => {
+                  const ext = isExternal(link.href);
+                  return (
+                    <a
+                      class="wip-link"
+                      href={link.href}
+                      target={ext ? '_blank' : undefined}
+                      rel={ext ? 'noopener noreferrer' : undefined}
+                    >
+                      {link.label}
+                      {ext
+                        ? <Fragment set:html={EXT_ICON} />
+                        : <span class="arrow" aria-hidden="true">&#8594;</span>}
+                    </a>
+                  );
+                })}
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+
+    <div class="wip-peek" aria-hidden="true" data-wip-peek-frame>
+      <figure class="print"><span class="wip-peek-photo"><img alt="" decoding="async" /></span></figure>
+    </div>
+  </aside>
+)}
+
+<script>
+  const canPeek = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 900px)');
+
+  document.querySelectorAll<HTMLElement>('[data-wip-rail]').forEach((rail) => {
+    const frame = rail.querySelector<HTMLElement>('[data-wip-peek-frame]');
+    const img = frame?.querySelector('img');
+    const items = rail.querySelectorAll<HTMLElement>('.wip-item[data-wip-peek]');
+    if (!frame || !img || !items.length) return;
+
+    rail.addEventListener('pointerenter', () => {
+      if (!canPeek.matches) return;
+      items.forEach((item) => { new Image().src = item.dataset.wipPeek!; });
+    }, { once: true });
+
+    const place = (item: HTMLElement) => {
+      const w = frame.offsetWidth;
+      const h = frame.offsetHeight;
+      const railRect = rail.getBoundingClientRect();
+      const itemRect = item.getBoundingClientRect();
+      // Anchor neatly outside the left border of the WIP rail so the preview never covers the rail text.
+      const x = Math.max(12, railRect.left - w - 24);
+      const y = Math.min(Math.max(itemRect.top + itemRect.height / 2 - h / 2, 16), window.innerHeight - h - 16);
+      frame.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+    };
+
+    items.forEach((item, i) => {
+      item.addEventListener('pointerenter', (e) => {
+        if (!canPeek.matches || e.pointerType !== 'mouse') return;
+        if (img.getAttribute('src') !== item.dataset.wipPeek) img.src = item.dataset.wipPeek!;
+        frame.style.setProperty('--tilt', i % 2 ? '2deg' : '-2deg');
+        place(item);
+        frame.classList.add('is-on');
+      });
+      item.addEventListener('pointerleave', () => frame.classList.remove('is-on'));
+    });
+  });
+</script>
+
+<style>
+  .wip-rail {
+    position: sticky;
+    top: 6.5rem;
+    z-index: 30;
+    align-self: start;
+    padding-left: 1.5rem;
+    border-left: 1px dashed var(--color-rule);
+    opacity: 0.38;
+    transition: opacity 0.32s ease, border-color 0.32s ease;
+  }
+
+  .wip-rail:hover,
+  .wip-rail:focus-within {
+    opacity: 1;
+    border-left-color: var(--accent);
+  }
+
+  .wip-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .wip-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .wip-label {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.74rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-heading);
+  }
+
+  .wip-hint {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    color: var(--color-text-dim);
+  }
+
+  .wip-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .wip-item {
+    padding: 1.05rem 0;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .wip-item:last-child {
+    padding-bottom: 0.25rem;
+  }
+
+  .wip-meta {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-dim);
+  }
+
+  .wip-meta span {
+    margin: 0 0.35em;
+  }
+
+  .wip-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.02rem;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--color-heading);
+  }
+
+  .wip-title a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.25s ease;
+  }
+
+  .wip-item:hover .wip-title a,
+  .wip-title a:focus-visible {
+    color: var(--accent);
+  }
+
+  .wip-desc {
+    margin: 0.45rem 0 0;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: var(--color-text-alt);
+  }
+
+  .wip-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.9rem;
+    margin-top: 0.7rem;
+  }
+
+  .wip-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.02em;
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.25s ease;
+  }
+
+  .wip-link:hover,
+  .wip-link:focus-visible {
+    border-bottom-color: var(--accent);
+  }
+
+  .wip-link .arrow {
+    display: inline-block;
+    transition: transform 0.25s ease;
+  }
+
+  .wip-link:hover .arrow {
+    transform: translateX(3px);
+  }
+
+  /* ---- Hover preview print (same primitive as CompactProjectList) ---- */
+  .wip-peek {
+    --tilt: -2deg;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 60;
+    width: 16.5rem;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.18s ease, visibility 0s linear 0.18s;
+  }
+
+  .wip-peek.is-on {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.18s ease;
+  }
+
+  .wip-peek .print {
+    padding-bottom: 9px;
+    transform: rotate(var(--tilt)) scale(0.96);
+    transition: transform 0.25s ease;
+  }
+
+  .wip-peek.is-on .print {
+    transform: rotate(var(--tilt)) scale(1);
+  }
+
+  .wip-peek-photo {
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: #f5f1eb;
+  }
+
+  .wip-peek-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  :global([data-theme="light"]) .wip-rail {
+    opacity: 0.48;
+  }
+
+  :global([data-theme="light"]) .wip-rail:hover,
+  :global([data-theme="light"]) .wip-rail:focus-within {
+    opacity: 1;
+  }
+
+  /* Narrower than desktop rail: sit cleanly underneath as a subtle 2-col shelf */
+  @media (max-width: 1159px) {
+    .wip-rail {
+      position: static;
+      margin-top: clamp(2.5rem, 5vw, 3.5rem);
+      padding-left: 0;
+      padding-top: 1.5rem;
+      border-left: 0;
+      border-top: 1px dashed var(--color-rule);
+      opacity: 0.62;
+    }
+
+    .wip-rail:hover,
+    .wip-rail:focus-within {
+      border-top-color: var(--accent);
+    }
+
+    .wip-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 2rem;
+    }
+
+    .wip-item {
+      border-top: 0;
+      padding: 0.4rem 0 0;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .wip-list {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.15rem;
+    }
+
+    .wip-item + .wip-item {
+      border-top: 1px solid var(--color-rule);
+      padding-top: 1.15rem;
+    }
+  }
+
+  /* Touch devices have no hover: keep WIP legible without squinting. */
+  @media (hover: none) {
+    .wip-rail,
+    :global([data-theme="light"]) .wip-rail {
+      opacity: 0.84;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wip-rail,
+    .wip-title a,
+    .wip-link,
+    .wip-link .arrow,
+    .wip-peek,
+    .wip-peek .print {
+      transition: none;
+    }
+
+    .wip-link:hover .arrow {
+      transform: none;
+    }
+  }
+</style>

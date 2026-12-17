@@ -9,7 +9,7 @@ hasWriteup: true
 githubUrl: "https://github.com/Antimatter543/Financial_Extractor"
 preview: "/images/projects/peek/financial-extractor.webp"
 tier: "main"
-order: 10
+order: 8
 status: "completed"
 startDate: "2025-02-07"
 endDate: "2025-04-01"

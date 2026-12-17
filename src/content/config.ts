@@ -19,8 +19,9 @@ const projectsCollection = defineCollection({
     githubUrl: z.string().url().optional(),
     blogUrl: z.string().optional(),
     // 'main' = full project rows (homepage + top of /projects); 'other' = the
-    // compact "Other work" list. Lower `order` sorts first within a tier.
-    tier: z.enum(['main', 'other']).default('other'),
+    // compact "Other work" list; 'wip' = translucent side rail beside main projects.
+    // Lower `order` sorts first within a tier.
+    tier: z.enum(['main', 'other', 'wip']).default('other'),
     order: z.number().int().default(99),
     // Set while a project isn't public yet: the row shows this label (e.g.
     // "Video coming soon") and is not a link. No URLs needed.

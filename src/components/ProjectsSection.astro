@@ -1,26 +1,35 @@
 ---
 // Homepage Projects: the featured projects as print spreads (any project with
-// `prints` in its frontmatter), then the rest of the main tier as a compact list.
+// `prints` in its frontmatter), then the rest of the main tier as a compact list,
+// with a quiet translucent WIP rail beside the main column on desktop.
 // The `tier: 'other'` list and the thumbnail rows live on /projects only.
 import ProjectSpreads from './ProjectSpreads.astro';
 import CompactProjectList from './CompactProjectList.astro';
+import WipRail from './WipRail.astro';
 import { getProjectsByTier } from '../utils/projects';
 
 const more = (await getProjectsByTier('main')).filter((p) => !p.data.prints?.length);
+const hasWip = (await getProjectsByTier('wip')).length > 0;
 ---
 
 <section id="projects" class="projects-section">
-  <div class="container">
+  <div class:list={['container', { 'container-with-wip': hasWip }]}>
     <header class="sec-head">
       <span class="sec-index">01</span>
       <h2 class="sec-title">Projects</h2>
     </header>
 
-    <ProjectSpreads />
-    <CompactProjectList projects={more} label="More projects" />
+    <div class:list={['projects-body', { 'has-wip': hasWip }]}>
+      <div class="projects-main">
+        <ProjectSpreads />
+        <CompactProjectList projects={more} label="More projects" />
 
-    <div class="list-footer">
-      <a href="/projects" class="arrow-link">All projects <span aria-hidden="true">&#8594;</span></a>
+        <div class="list-footer">
+          <a href="/projects" class="arrow-link">All projects <span aria-hidden="true">&#8594;</span></a>
+        </div>
+      </div>
+
+      {hasWip && <WipRail />}
     </div>
   </div>
 </section>
@@ -35,6 +44,23 @@ const more = (await getProjectsByTier('main')).filter((p) => !p.data.prints?.len
     max-width: var(--container);
     margin: 0 auto;
     padding: 0 2rem;
+  }
+
+  @media (min-width: 1160px) {
+    .container-with-wip {
+      max-width: 1380px;
+    }
+
+    .projects-body.has-wip {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 15rem;
+      column-gap: clamp(2rem, 3.2vw, 3.5rem);
+      align-items: start;
+    }
+  }
+
+  .projects-main {
+    min-width: 0;
   }
 
   /* ---- Editorial section header (shared primitive) ---- */

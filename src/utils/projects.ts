@@ -19,7 +19,7 @@ export async function getAllProjects(): Promise<Project[]> {
   );
 }
 
-export type ProjectTier = 'main' | 'other';
+export type ProjectTier = 'main' | 'other' | 'wip';
 
 /**
  * Get the projects in one tier ('main' rows or the compact 'other' list),

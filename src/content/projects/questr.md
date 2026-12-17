@@ -10,7 +10,7 @@ liveUrl: "https://questr.g11.csse6400.xyz"
 githubUrl: "https://www.youtube.com/watch?v=LneaBOlSp8M"
 preview: "/images/projects/peek/questr.webp"
 tier: "main"
-order: 13
+order: 11
 status: "completed"
 startDate: "2025-04-01"
 endDate: "2025-05-01"

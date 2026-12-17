@@ -9,7 +9,7 @@ externalUrl: "https://antimatter543.github.io/Dataplanet/"
 liveUrl: "https://antimatter543.github.io/Dataplanet/"
 preview: "/images/projects/peek/dataplanet.webp"
 tier: "main"
-order: 12
+order: 10
 status: "completed"
 startDate: "2022-08-26"
 category: "Data Visualization"
