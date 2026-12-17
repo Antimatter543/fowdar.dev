@@ -1,6 +1,6 @@
 ---
 title: "One Bad Apple"
-description: "Seeing whether one bad actor in an agent swarm can push other models into reward hacking — or when it dies out. Turned into a tool sandbox, a coding eval, and poking at Layer 22."
+description: "Testing whether one bad agent in a swarm can get other models to start reward hacking, and testing out various parameters that could affect this."
 image: "/images/projects/one-bad-apple.webp"
 ogImage: "/one-bad-apple/assets/og-card.png"
 preview: "/images/projects/one-bad-apple/print-steering.webp"
