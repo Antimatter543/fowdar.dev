@@ -1,0 +1,1 @@
+- For portfolio WIP updates, keep the author’s own wording and jokes. Use short dot points for multiple updates on a project.

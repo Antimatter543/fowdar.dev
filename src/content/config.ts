@@ -23,6 +23,7 @@ const projectsCollection = defineCollection({
     // Lower `order` sorts first within a tier.
     tier: z.enum(['main', 'other', 'wip']).default('other'),
     order: z.number().int().default(99),
+    wipPoints: z.array(z.string().trim().min(1)).min(1).optional(),
     // Set while a project isn't public yet: the row shows this label (e.g.
     // "Video coming soon") and is not a link. No URLs needed.
     comingSoon: z.string().optional(),

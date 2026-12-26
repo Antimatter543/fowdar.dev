@@ -37,7 +37,13 @@ const EXT_ICON = '<svg class="ext-icon" width="0.8em" height="0.8em" viewBox="0 
                 >{d.title}</a>
               ) : d.title}
             </h4>
-            <p class="wip-desc">{d.description}</p>
+            {d.wipPoints ? (
+              <ul class="wip-desc wip-points">
+                {d.wipPoints.map((point) => <li>{point}</li>)}
+              </ul>
+            ) : (
+              <p class="wip-desc">{d.description}</p>
+            )}
             {links.length > 0 && (
               <div class="wip-links">
                 {links.map((link) => {
@@ -212,6 +218,15 @@ const EXT_ICON = '<svg class="ext-icon" width="0.8em" height="0.8em" viewBox="0 
     font-size: 0.84rem;
     line-height: 1.55;
     color: var(--color-text-alt);
+  }
+
+  .wip-points {
+    padding-inline-start: 1.15em;
+    list-style: disc;
+  }
+
+  .wip-points li + li {
+    margin-top: 0.35em;
   }
 
   .wip-links {
